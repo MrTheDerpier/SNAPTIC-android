@@ -46,14 +46,45 @@ func _set_slow(slow: bool) -> void :
 	light_button(_slow, slow)
 
 
+## After Respawn in the pause menu, the game hides Anon, waits a moment and then kills them. That can't happen with "Can't die" on,
+## and Anon would stay invisible forever.
+func _physics_process(_delta: float) -> void :
+	var player: Player = Global.get_player()
+	if not is_instance_valid(player) or not player.is_node_ready() or player.health.killable:
+		return
+	var state: State = player.movement_state_machine.current_state
+	if state and state.name == &"Cooked" and state.get(&"_t") > state.get(&"duration"):
+		_respawn(player)
+
+
+## Dies for real, whatever the options say. The game does the rest.
+func _respawn(player: Player) -> void :
+	var health: Health = player.health
+	var damageable: bool = health.damageable
+	var killable: bool = health.killable
+	health.damageable = true
+	health.killable = true
+	health.kill()
+	health.damageable = damageable
+	health.killable = killable
+
+
 func _go_back() -> void :
 	var player: Player = Global.get_player()
-	if not option("checkpoint") or not is_instance_valid(player):
+	if not option("checkpoint") or not is_instance_valid(player) or not player.is_node_ready():
+		return
+	var state: State = player.movement_state_machine.current_state
+	if state is PlayerRespawningState:
+		# Already on the way there.
+		return
+	if state and state.name == &"Cooked":
+		_respawn(player)
 		return
 	var saver: CheckpointSaver = player.checkpoint_saver
 	var target: Vector3 = _start
 	if saver.last_touched_checkpoint:
 		target = saver.get_respawn_position(player.get_current_body().global_position)
+	target += Vector3.UP * player.get_ground_offset()
 	player.velocity_component.teleport_entity(Transform3D(Basis.IDENTITY, target), Vector3.ZERO)
 	player.cut_camera_here()
 	toast("Back to the last checkpoint")

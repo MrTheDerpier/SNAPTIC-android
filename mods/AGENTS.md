@@ -151,6 +151,8 @@ fine. Levels have thousands of nodes, so don't do it every frame.
   tap on and tap off instead of holding.
 - `_input()` of a mod gets fingers before the game does. `get_viewport().set_input_as_handled()` keeps them from it.
 - `WindowsScreen` survives a reload of the level.
+- With `player.health.killable` off, *Respawn* in the pause menu hides Anon and never brings them back, since it
+  waits for a death. `handy-buttons` shows how to deal with that.
 - In `gym`, the picture doesn't come from `Global.get_camera_holder().camera`. Ask the viewport for its camera.
 - Pictures drawn with a `SubViewport` don't work in `test`, which has no graphics. Skip them if
   `DisplayServer.get_name() == "headless"`. `test --window` has graphics.
