@@ -1,17 +1,17 @@
+#!/usr/bin/env python3
 """Draws the touch buttons in the style of the game's window buttons. Usage: make_buttons.py PROJECT OUT"""
-import subprocess, sys, math, os
+import math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import png
 P, OUT = sys.argv[1:3]
-def load(path, *ops):
-    w, h = map(int, subprocess.check_output(['convert', path, *ops, '-format', '%w %h', 'info:']).split())
-    d = subprocess.check_output(['convert', path, *ops, '-depth', '8', 'rgba:-'])
-    return w, h, [tuple(d[i:i+4]) for i in range(0, len(d), 4)]
-def save(name, D, px, scale=1):
-    d = b''.join(bytes(p) for p in px)
-    subprocess.run(['convert', '-size', f'{D}x{D}', '-depth', '8', 'rgba:-', '-filter', 'point', '-resize', f'{scale*100}%', f'PNG32:{OUT}/{name}.png'], input=d, check=True)
+os.makedirs(OUT, exist_ok=True)
+load = png.load
+def save(name, D, px, scale=1): png.save(f'{OUT}/{name}.png', *png.blocks((D, D, px), D*scale, D*scale))
 def column(state):
     # The middle of the title bar buttons: frame and gloss, from top to bottom.
     w, h, p = load(f'{P}/features/windows/window_ui/panels/top_bar/Maximize/Maximize{state}.png')
     return [p[y*w + 2][:3] for y in range(1, 16)], p[5*w + 3][:3], p[11*w + 3][:3]
+MATCAP = load(f'{P}/actors/player/art/textures/anon_matcap.png')
 W = (255, 255, 255)
 STYLE = {'': (column('')[0], W, (0x8E,0x8E,0xBA), (0x5C,0x5C,0xA8)), '_pressed': (column('_hover')[0], (0xDD,0xDD,0xF8), (0x5C,0x5C,0x82), (0x3C,0x3C,0x70))}
 def seg(px, py, ax, ay, bx, by):
@@ -56,7 +56,7 @@ def button(D, state, glyph=None, ball=0):
     col, light, up, low = STYLE[state]; R = D/2; px = []
     n = len(col)
     g = [[bool(glyph and glyph(x+.5-R, y+.5-R)) for x in range(D)] for y in range(D)]
-    mw, mh, mat = load(f'{P}/actors/player/art/textures/anon_matcap.png', '-resize', f'{ball}x{ball}!') if ball else (0,0,None)
+    mw, mh, mat = png.smooth(MATCAP, ball, ball) if ball else (0,0,None)
     o = (D-ball)//2
     for y in range(D):
         for x in range(D):

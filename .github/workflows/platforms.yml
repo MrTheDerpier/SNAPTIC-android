@@ -1,0 +1,41 @@
+name: Windows, macOS and Linux
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, file: win64.exe.zip, program: Godot_v4.7.2-stable_win64_console.exe }
+          - { os: macos-latest, file: macos.universal.zip, program: Godot.app/Contents/MacOS/Godot }
+          - { os: ubuntu-latest, file: linux.x86_64.zip, program: Godot_v4.7.2-stable_linux.x86_64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Get Godot
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          url=https://github.com/godotengine/godot/releases/download/4.7.2-stable
+          curl -fsSLO "$url/SHA512-SUMS.txt"
+          for f in "Godot_v4.7.2-stable_${{ matrix.file }}" Godot_v4.7.2-stable_export_templates.tpz; do
+            curl -fsSL --retry 3 -O "$url/$f"
+            grep " $f\$" SHA512-SUMS.txt | (sha512sum -c - || shasum -a 512 -c -)
+            unzip -qo "$f"
+          done
+      - name: Try everything but the game
+        run: |
+          export GODOT="$RUNNER_TEMP/godot/${{ matrix.program }}" GODOT_TEMPLATES="$RUNNER_TEMP/godot/templates" JOBS=4
+          $(command -v python3 || command -v python) tests/platform_test.py
+      - name: Logs
+        if: failure()
+        run: tail -n 60 work/logs/*.log

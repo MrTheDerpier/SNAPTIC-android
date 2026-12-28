@@ -81,7 +81,7 @@ def describe(old, new):
 
 def make(old, new, changes, bases):
     """bases: {new file: original it was derived from}, plus files to copy, generate or remove."""
-    plan = json.load(open(bases))
+    plan = json.loads(read(bases))
     index = {'copies': plan['copies'], 'remove': plan['remove'], 'patches': {}}
     for sub in ('patches', 'files'): shutil.rmtree(os.path.join(changes, sub), ignore_errors=True)
     for path, base in sorted(plan['patches'].items()):
@@ -95,7 +95,7 @@ def make(old, new, changes, bases):
     write((json.dumps(index, indent=1) + '\n').encode(), changes, 'index.json')
 
 def apply(changes, project):
-    index = json.load(open(os.path.join(changes, 'index.json')))
+    index = json.loads(read(changes, 'index.json'))
     bad = []
     for path, e in index['patches'].items():
         file = inside(project, e['from'])

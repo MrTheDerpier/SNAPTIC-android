@@ -3,6 +3,8 @@ extends EditorPlugin
 
 var _cache: DMCache
 var _importer: DMImportPlugin
+## Counted in _process: Godot cancels anything that awaits when it reloads a script.
+var _check_in: int = 10 if OS.has_environment("PORT_CHECK") else -1
 
 
 func _enter_tree() -> void :
@@ -11,7 +13,14 @@ func _enter_tree() -> void :
 	add_child(_cache)
 	_importer = DMImportPlugin.new()
 	add_import_plugin(_importer)
-	if OS.has_environment("PORT_CHECK"):
+
+
+func _process(_delta: float) -> void :
+	var files: = EditorInterface.get_resource_filesystem()
+	if _check_in < 0 or files.is_scanning() or files.get_filesystem() == null:
+		return
+	_check_in -= 1
+	if _check_in < 0:
 		_check_project()
 
 
@@ -24,11 +33,6 @@ func _exit_tree() -> void :
 
 ## Build-time validation: compiles every script and loads every scene without running the game.
 func _check_project() -> void :
-	var files: = EditorInterface.get_resource_filesystem()
-	while files.is_scanning() or files.get_filesystem() == null:
-		await get_tree().process_frame
-	for i in 10:
-		await get_tree().process_frame
 	var bad: int = 0
 	var seen: int = 0
 	var stack: Array[String] = ["res://"]
