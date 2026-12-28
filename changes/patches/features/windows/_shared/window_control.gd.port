@@ -1,0 +1,241 @@
+# features/windows/_shared/window_control.gd
+= 1-28
++ const TOUCH_FONT_SIZE: int = 14
++ const TOUCH_TITLE_HEIGHT: int = 46
++ const TOUCH_SIDE_MARGIN: int = 20
++ const TOUCH_BOTTOM_MARGIN: int = 22
++ const TOUCH_EDGE_SIZE: float = 20.0
++ const TOUCH_CORNER_SIZE: float = 40.0
++ ## Corner taken by the on-screen pause and windows buttons (plus the two developer ones), as a
++ ## fraction of the screen height. Matches the top right pads in mobile/touch_overlay.gd.
++ const TOUCH_CORNER_WIDTH: float = 0.29
++ const TOUCH_CORNER_WIDTH_DEV: float = 0.53
++ const TOUCH_CORNER_HEIGHT: float = 0.15
++ ## How much of the title bar stays on screen when a window is pushed off the right / left edge.
++ const TOUCH_GRIP_LEFT: float = 96.0
++ const TOUCH_GRIP_RIGHT: float = 212.0
++ ## How far a window has to be pulled above the top edge to maximize it.
++ const TOUCH_MAXIMIZE_PULL: float = 12.0
++ 
+= 29-54
+~ ["\t\tif MobilePlatform.is_mobile() and", [55, 4, 31]]
++ 			var open_size: Vector2 = _get_open_size()
++ 			var free_space: Vector2 = _usable_area() - open_size * _rest_scale()
++ 			return Rect2((free_space / 2.0).max(Vector2.ZERO), open_size)
+= 55-103
++ ## Size a window opens at on mobile when there is room. Set it in _apply_touch_layout().
+~ ["var _touch_open_siz", [297, 47, 67], "(240.0, 160.0)"]
++ ## Where the running size tween is heading.
++ var _tween_target: Rect2
++ static var _touch_themes: Dictionary[Theme, Theme] = {}
++ 
+= 104-106
++ 	if MobilePlatform.is_mobile():
++ 		_setup_touch()
+= 107-154
++ 	if MobilePlatform.is_mobile():
++ 		return _snap_for_touch(rect2)
+= 155-190
++ 	if MobilePlatform.is_mobile():
++ 		if is_maximized():
++ 			return
+~ [[204, 0, 22], "_settled_rect()"]
+~ ["\t", [209, 0, 22], "maximized_rect())"]
+= 235-235
++ 		return
+= 191-213
++ 	if MobilePlatform.is_mobile() and is_minimized():
++ 		return
+~ [[238, 0, 21], "_settled_rect()"]
+= 215-232
++ 		return
+~ ["\tif MobilePlatform.is_mobile() and _prev_", [267, 8, 38], ":"]
+= 235-235
+~ ["\t", [209, 0, 22], "maximized_rect())"]
+~ ["\t", [195, 0, 22]]
++ 			_windows_screen().raise(self)
+= 233-254
+~ ["\tvar target: Rect2 = ", [255, 21, 69]]
++ 	if MobilePlatform.is_mobile():
++ 		target = _place_for_touch(target)
+~ [[197, 0, 21], "target)"]
+= 256-297
++ 	if new_scale == Vector2.ONE:
++ 		new_scale = _rest_scale()
++ 	_tween_target = rect2
+= 298-312
++ func _setup_touch() -> void :
+~ ["\tvar panel: Control", [107, 20, 43], "node(^\"Panel\")"]
++ 	theme = _get_touch_theme(theme)
++ 
++ 	for edge: String in ["Top", "Bottom", "Left", "Right"]:
++ 		var edge_handle: Control = panel.get_node(edge + "ResizeButton")
+~ ["\t\tedge_handle.", [107, 1, 23], "Vector2.ONE * TOUCH_EDGE_SIZE"]
++ 	for corner: String in ["TopLeft", "TopRight", "BottomLeft", "BottomRight"]:
++ 		var corner_handle: Control = panel.get_node(corner + "ResizeButton")
+~ ["\t\tcorner_handle.", [107, 1, 23], "Vector2.ONE * TOUCH_CORNER_SIZE"]
++ 
++ 	var top_margin: MarginContainer = panel.get_node(^"TopMarginContainer")
+~ ["\ttop_margin.", [148, 122, 143], " = TOUCH_TITLE_HEIGHT"]
++ 	top_margin.add_theme_constant_override(&"margin_left", TOUCH_SIDE_MARGIN)
++ 	top_margin.add_theme_constant_override(&"margin_right", TOUCH_SIDE_MARGIN)
++ 	top_margin.add_theme_constant_override(&"margin_top", 3)
++ 	top_margin.add_theme_constant_override(&"margin_bottom", 3)
++ 
++ 	var top_bar: Control = top_margin.get_node(^"TopBar")
++ 	var move_button: ResizeHandle = top_bar.get_node(^"MoveButton")
+~ ["\tmove_button.", [148, 122, 143], " = TOUCH_TITLE_HEIGHT - 6"]
++ 	move_button.hit_inset_top = 10.0
++ 	icon_texture_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+~ ["\ticon_texture_rect.", [148, 122, 143], " = 28.0"]
++ 	_size_title_button(top_bar.get_node(^"MinimizeButton"), 44.0)
++ 	_size_title_button(top_bar.get_node(^"MaximizeButton"), 40.0)
++ 	_size_title_button(top_bar.get_node(^"CloseButton"), 64.0)
++ 
++ 	var content_margin: MarginContainer = panel.get_node(^"MarginContainer")
++ 	content_margin.add_theme_constant_override(&"margin_left", TOUCH_SIDE_MARGIN)
++ 	content_margin.add_theme_constant_override(&"margin_right", TOUCH_SIDE_MARGIN)
++ 	content_margin.add_theme_constant_override(&"margin_top", TOUCH_TITLE_HEIGHT)
++ 	content_margin.add_theme_constant_override(&"margin_bottom", TOUCH_BOTTOM_MARGIN)
++ 
++ 	_apply_touch_layout()
+~ ["\tshake_container.", [107, 1, 23], "panel", [107, 38, 66]]
++ 
+~ ["\tstat", [167, 29, 51], "touch_state_changed)"]
+~ ["\t", [219, 3, 27]]
+~ ["\t\t", [197, 41, 62], [164, 18, 38], "touch_area_resized)"]
++ 
++ 
++ ## Override to enlarge a window's own controls. Only called on mobile, before the minimum size is read.
++ func _apply_touch_layout() -> void :
++ 	pass
++ 
++ 
++ func _size_title_button(button: Control, width: float) -> void :
+~ ["\tbutton.", [107, 1, 23], "Vector2(width, TOUCH_TITLE_HEIGHT - 8)"]
+~ ["\tbutton.offset_transform", [223, 8, 32]]
++ 
++ 
++ static func _get_touch_theme(source: Theme) -> Theme:
++ 	if not source:
++ 		return null
++ 	if not _touch_themes.has(source):
++ 		var bigger: Theme = source.duplicate() as Theme
++ 		bigger.default_font_size = TOUCH_FONT_SIZE
++ 		_touch_themes[source] = bigger
++ 		_touch_themes[bigger] = bigger
++ 	return _touch_themes[source]
++ 
++ 
++ 
++ ## The part of the parent that windows may cover: everything above the taskbar.
++ func _usable_area() -> Vector2:
+~ [[54, 1, 44]]
+= 110-110
++ 	if view and view.taskbar:
+~ ["\t\tarea.y -= maxf(view.taskbar.size.y, view.taskbar.", [148, 122, 144]]
++ 	return area.max(Vector2.ONE)
++ 
++ 
++ func _get_resize_bounds() -> Vector2:
++ 	return _usable_area() if MobilePlatform.is_mobile() else super ()
++ 
++ 
++ ## 1 unless even the minimum size does not fit the screen: then the window is shrunk to fit.
++ func _rest_scale() -> Vector2:
+~ ["\tif not MobilePlatform.is_mobile() or", [158, 70, 94], "is_zero_approx():"]
++ 		return Vector2.ONE
+~ ["\tvar ratio: Vector2 = _usable_area() /", [148, 27, 48], "max(Vector2.ONE)"]
++ 	return Vector2.ONE * clampf(minf(ratio.x, ratio.y), 0.25, 1.0)
++ 
++ 
++ func _get_open_size() -> Vector2:
++ 	var largest: Vector2 = _usable_area() / _rest_scale()
+~ ["\treturn _touch_open_size.min(largest).max(", [56, 56, 76]]
++ 
++ 
++ func _maximized_rect() -> Rect2:
+~ ["\treturn ", [197, 21, 41], "_usable_area() / _rest_scale())"]
++ 
++ 
++ ## The current rect, or on mobile the one a running tween is about to reach.
++ func _settled_rect() -> Rect2:
+~ ["\tif MobilePlatform.is_mobile() and", [298, 3, 45]]
++ 		return _tween_target
+~ ["\treturn", [214, 20, 42]]
++ 
++ 
++ ## Size of the top right corner where on-screen buttons sit above the windows.
++ func _get_button_corner() -> Vector2:
+= 127-127
++ 		return Vector2.ZERO
++ 	var width: float = TOUCH_CORNER_WIDTH_DEV if Settings.developer_tools else TOUCH_CORNER_WIDTH
+~ ["\treturn Vector2(width, TOUCH_CORNER_HEIGHT) *", [158, 124, 150], "* Settings.touch_button_scale"]
++ 
++ 
++ ## Keeps a newly opened window fully visible, with its title buttons clear of the on-screen buttons.
+~ ["func _place_for_touch", [154, 26, 50]]
++ 	var usable: Vector2 = _usable_area()
++ 	var visual_size: Vector2 = rect2.size * _rest_scale()
++ 	rect2.position = rect2.position.min(usable - visual_size).max(Vector2.ZERO)
++ 	var corner: Vector2 = _get_button_corner()
++ 	if rect2.position.y < corner.y:
++ 		var furthest_x: float = usable.x - corner.x - visual_size.x + TOUCH_SIDE_MARGIN
++ 		rect2.position.x = maxf(minf(rect2.position.x, furthest_x), 0.0)
+= 159-159
++ 
++ 
+~ ["func _snap_for_touch", [154, 26, 50]]
++ 	var usable: Vector2 = _usable_area()
++ 	var rest: Vector2 = _rest_scale()
+~ ["\trect2.size = rect2.size.min(usable / rest).max(", [56, 56, 76]]
++ 	var min_x: float = minf(TOUCH_GRIP_RIGHT - rect2.size.x * rest.x, 0.0)
++ 	var max_x: float = maxf(usable.x - TOUCH_GRIP_LEFT, 0.0)
++ 	var max_y: float = maxf(usable.y - TOUCH_TITLE_HEIGHT, 0.0)
+~ [[158, 0, 31], "f(rect2.position.x, min_x, max_x), clampf(rect2.position.y, 0.0, max_y))"]
+= 159-159
++ 
++ 
++ func _settle_after_touch() -> void :
+~ ["\tif", [365, 22, 57], " and position.y < - TOUCH_MAXIMIZE_PULL:"]
+= 343-343
++ 		return
++ 	var target: Rect2 = Rect2(position, _settled_rect().size)
+~ ["\tvar safe: Rect", [353, 26, 52], "target)"]
+~ ["\tif safe.is_equal_approx", [353, 51, 74], ":"]
++ 		return
+~ ["\tif not safe.", [354, 13, 48]]
+= 355-355
+~ [[197, 0, 21], "safe)"]
++ 
++ 
+~ ["func _on_touch_", [9, 7, 44], " -> void :"]
++ 	var margin: int = TOUCH_SIDE_MARGIN
+~ ["\tif new_", [267, 8, 38], " and _windows_screen():"]
++ 		margin += int(_get_button_corner().x)
+~ ["\tvar top_margin: MarginContainer", [107, 20, 43], "node(^\"Panel/TopMarginContainer\")"]
++ 	top_margin.add_theme_constant_override(&"margin_right", margin)
++ 
++ 
++ func _on_touch_area_resized() -> void :
+~ ["\tif is_minimized() or", [41, 4, 25]]
++ 		return
+= 340-340
+~ ["\t", [209, 0, 22], "maximized_rect())"]
++ 	else:
+~ ["\t", [197, 0, 21], [238, 21, 44], "settled_rect()))"]
++ 
++ 
++ 
+= 313-314
++ 	_tween_target = _settled_rect()
+= 315-352
++ 	if MobilePlatform.is_mobile():
++ 		_settle_after_touch()
++ 		return
+= 353-364
++ 		if MobilePlatform.is_mobile():
++ 			scale = _rest_scale()
+~ ["\t\t\tif", [365, 22, 57], " and not is_maximized():"]
++ 				size = _tween_target.size
+= 365-391

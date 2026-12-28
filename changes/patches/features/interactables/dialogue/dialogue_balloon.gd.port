@@ -1,0 +1,99 @@
+# features/interactables/dialogue/dialogue_balloon.gd
+= 1-12
++ 
++ ## Canvas height of the balloon on phones. Lower means bigger text.
++ const TOUCH_CANVAS_HEIGHT: float = 270.0
++ const TOUCH_PANEL_WIDTH: float = 360.0
++ const TOUCH_FONT_SIZE: int = 12
+= 13-29
+~ [[30, 0, 38], ":"]
+= 54-54
+~ [[202, 0, 25], "value"]
++ 		_update_tap_hint()
++ 
++ ## Dialogue files use this to pick touch wording: "if is_touch:".
++ var is_touch: bool = MobilePlatform.is_mobile()
+= 31-50
++ 
++ var _tap_hint: Label
++ var _tap_hint_tween: Tween
+= 51-81
++ 	if is_touch:
++ 		_setup_touch()
+= 82-117
++ func _setup_touch() -> void :
++ 	var bigger_theme: Theme = balloon.theme.duplicate() as Theme
++ 	bigger_theme.default_font_size = TOUCH_FONT_SIZE
++ 	balloon.theme = bigger_theme
++ 	var panel: Control = %PanelContainer
++ 	panel.theme = bigger_theme
++ 
+~ [[176, 0, 24], "_template.custom_minimum_size = Vector2(72.0, 30.0)"]
++ 	responses_menu.add_theme_constant_override(&"separation", 6)
++ 
++ 	_tap_hint = Label.new()
++ 	_tap_hint.text = "Tap to continue"
++ 	_tap_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++ 	_tap_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
++ 	_tap_hint.add_theme_font_size_override(&"font_size", 9)
++ 	_tap_hint.self_modulate.a = 0.0
++ 	dialogue_label.add_sibling(_tap_hint)
++ 
++ 	var container: Control = $SubViewportContainer
++ 	container.resized.connect(_fit_canvas)
++ 	_fit_canvas()
++ 
++ 
++ ## Matches the balloon's canvas to the shape of the screen, so it is never stretched.
++ func _fit_canvas() -> void :
++ 	var container: Control = $SubViewportContainer
++ 	if container.size.x < 1.0 or container.size.y < 1.0:
++ 		return
++ 	var canvas_width: float = TOUCH_CANVAS_HEIGHT * container.size.x / container.size.y
++ 	var viewport: SubViewport = $SubViewportContainer / SubViewport
++ 	viewport.size_2d_override = Vector2i(roundi(canvas_width), int(TOUCH_CANVAS_HEIGHT))
++ 
++ 	var margin: MarginContainer = balloon.get_node(^"MarginContainer")
++ 	var side: int = int(maxf((canvas_width - TOUCH_PANEL_WIDTH) / 2.0, 12.0))
++ 	margin.add_theme_constant_override(&"margin_left", side)
++ 	margin.add_theme_constant_override(&"margin_right", side)
++ 	margin.add_theme_constant_override(&"margin_bottom", 20)
++ 	_arrange_responses()
++ 
++ 
++ ## Side by side when they fit, stacked when they do not.
++ func _arrange_responses() -> void :
++ 	var needed: float = 0.0
+~ ["\tfor item: Control in", [223, 19, 39], "children():"]
+~ ["\t\tif item != ", [176, 1, 24], "_template:"]
++ 			needed += item.get_combined_minimum_size().x + 6.0
++ 	var viewport: SubViewport = $SubViewportContainer / SubViewport
++ 	var room: float = minf(TOUCH_PANEL_WIDTH, viewport.size_2d_override.x - 24.0) - 12.0
++ 	responses_menu.set(&"vertical", needed > room)
++ 
++ 
++ func _update_tap_hint() -> void :
++ 	if not _tap_hint:
++ 		return
++ 	if _tap_hint_tween and _tap_hint_tween.is_valid():
++ 		_tap_hint_tween.kill()
+= 216-216
++ 		_tap_hint.self_modulate.a = 0.0
++ 		return
++ 	_tap_hint_tween = create_tween().set_loops()
++ 	_tap_hint_tween.tween_property(_tap_hint, ^"self_modulate:a", 0.8, 0.5)
++ 	_tap_hint_tween.tween_property(_tap_hint, ^"self_modulate:a", 0.3, 0.7)
++ 
++ 
++ 
+= 118-119
++ 
++ 
++ 
++ ## Also true while it is still folding away, when it no longer counts as open.
++ func is_on_screen() -> bool:
+= 119-176
++ 	if is_touch:
+~ ["\t\t_tap_hint.visible", [176, 25, 51], ".is_empty()"]
++ 		_arrange_responses()
+= 177-321

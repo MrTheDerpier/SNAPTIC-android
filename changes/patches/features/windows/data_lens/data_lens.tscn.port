@@ -1,0 +1,25 @@
+# features/windows/data_lens/data_lens.tscn
+= 1-19
++ // Part of the screen the texture covers. Mobile only renders what is behind the window.
++ uniform vec2 crop_origin = vec2(0.0);
++ uniform vec2 crop_size = vec2(1.0);
+= 20-21
+~ [[22, 0, 37], "(SCREEN_UV - crop_origin) / crop_size).rgb;"]
+= 23-41
++ 	if MobilePlatform.is_mobile():
++ 		_drag_window(event)
++ 		return
+= 42-44
++ 
++ 
++ # On touch the picture works as a big drag handle; the on-screen button leaves window mode.
+~ ["func _drag_window", [41, 15, 43]]
++ 	var window := owner as WindowControl
+~ ["\tif not window or not", [42, 3, 35], "or", [42, 61, 81], "!", [42, 82, 102]]
++ 		return
++ 	if event.pressed:
++ 		window.grab(ResizeableControl.ResizingType.MOVE)
++ 	else:
++ 		window.release()
+~ [[43, 1, 39]]
+= 45-83

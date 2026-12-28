@@ -1,0 +1,9 @@
+# autoloads/input/game_input.gd
+= 1-51
++ 	if not TouchControls.move_vector.is_zero_approx():
++ 		return TouchControls.move_vector
+= 52-56
++ 	# Touch look-drags never compete with the pointer, so only menus claim the camera.
++ 	if TouchControls.active:
+~ ["\t\treturn", [50, 3, 48], "instance_valid(MouseDragComponent.active)"]
+= 57-86

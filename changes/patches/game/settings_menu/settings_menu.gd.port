@@ -1,0 +1,114 @@
+# game/settings_menu/settings_menu.gd
+= 1-7
++ const TOUCH_WIDTH: float = 720.0
++ const TOUCH_HIDDEN_SETTINGS: Array[String] = ["window_mode", "vsync_mode", "mouse_sensitivity"]
++ const SLIDER_ROW: PackedScene = preload("res://game/settings_menu/hboxes/slider_setting_hbox.tscn")
++ const TOGGLE_ROW: PackedScene = preload("res://game/settings_menu/hboxes/toggle_setting_hbox.tscn")
++ 
+= 8-11
++ var _touch_scrolls: Array[ScrollContainer] = []
+= 12-26
++ func _ready() -> void :
++ 	if MobilePlatform.is_mobile():
++ 		_setup_touch()
++ 
++ 
+= 27-36
++ 	if MobilePlatform.is_mobile():
++ 		_fit_touch_tabs()
+= 37-37
++ 	if MobilePlatform.is_mobile():
+~ ["\t\t", [72, 27, 49], ".custom_maximum_size = Vector2(-1.0, ", [37, 1, 36], ")"]
+= 38-38
++ 
++ 
++ func _setup_touch() -> void :
++ 	var frame: BoxContainer = $Layout / Frame
++ 	frame.add_theme_constant_override(&"separation", 8)
++ 	var actions: BoxContainer = $Layout / Frame / Actions
++ 	actions.add_theme_constant_override(&"separation", 16)
++ 	for button: Button in actions.get_children():
++ 		TouchUi.grow(button, Vector2(140.0, 48.0))
++ 
++ 	for style_name: StringName in [&"tab_selected", &"tab_unselected", &"tab_hovered", &"tab_disabled"]:
+~ ["\t\tvar style: StyleBox", [37, 36, 57], "theme_stylebox(style_name).duplicate() as StyleBox"]
++ 		style.content_margin_left = 14.0
++ 		style.content_margin_right = 14.0
++ 		style.content_margin_top = 10.0
++ 		style.content_margin_bottom = 10.0
++ 		tab_container.add_theme_stylebox_override(style_name, style)
++ 
++ 	for tab: Node in tab_container.get_children():
++ 		var rows: VBoxContainer = tab.get_child(0) as VBoxContainer
++ 		if not rows:
++ 			continue
++ 		_add_touch_rows(String(tab.name), rows)
++ 		for row: Node in rows.get_children():
++ 			if row is SettingHbox:
++ 				_adapt_row(row as SettingHbox)
++ 		var scroll: ScrollContainer = ScrollContainer.new()
++ 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
++ 		tab.add_child(scroll)
++ 		rows.reparent(scroll, false)
++ 		rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
++ 		_touch_scrolls.append(scroll)
++ 
++ 	resized.connect(_snap_tab_height)
+= 43-43
++ 
++ 
++ func _adapt_row(row: SettingHbox) -> void :
++ 	if row.setting_name in TOUCH_HIDDEN_SETTINGS:
++ 		row.hide()
++ 	elif row.setting_name == "autocamera_on_mouse_free":
++ 		row.setting_label_text = "Autocamera While Using Windows"
++ 
++ 
++ func _add_touch_rows(tab_name: String, rows: VBoxContainer) -> void :
++ 	match tab_name:
++ 		"Display":
++ 			_add_toggle_row(rows, "fill_screen", "Fill Screen")
++ 			_add_toggle_row(rows, "smooth_3d", "Smoother 3D (Slow)")
++ 			_add_toggle_row(rows, "show_performance", "Show Performance")
++ 		"Controls":
++ 			_add_slider_row(rows, "touch_look_sensitivity", "Touch Look Sensitivity", 0.2, 3.0)
++ 			_add_slider_row(rows, "touch_button_scale", "Touch Button Size", 0.7, 1.6)
++ 			_add_slider_row(rows, "touch_opacity", "Touch Button Opacity", 0.15, 1.0)
++ 			_add_toggle_row(rows, "haptics_enabled", "Vibration")
++ 		"Accessibility":
++ 			_add_toggle_row(rows, "developer_tools", "Developer Tools")
++ 
++ 
++ func _add_toggle_row(rows: VBoxContainer, setting: String, label_text: String) -> void :
++ 	var row: SettingHbox = TOGGLE_ROW.instantiate()
++ 	row.setting_name = setting
++ 	row.setting_label_text = label_text
++ 	rows.add_child(row)
++ 
++ 
++ func _add_slider_row(rows: VBoxContainer, setting: String, label_text: String, lowest: float, highest: float) -> void :
++ 	var row: SettingHbox = SLIDER_ROW.instantiate()
++ 	var slider: HSlider = row.get_node(^"Slider")
++ 	slider.max_value = highest
++ 	slider.min_value = lowest
++ 	slider.step = 0.05
++ 	row.setting_name = setting
++ 	row.setting_label_text = label_text
++ 	rows.add_child(row)
+~ ["\trow.label", [37, 14, 35], "x = 223.0"]
++ 
++ 
++ 
++ ## Every tab is as tall as its rows need, up to what the screen has room for. The rest scrolls.
++ func _fit_touch_tabs() -> void :
++ 	var area: Vector2 = get_parent_area_size()
+~ [[37, 0, 35], "x = minf(TOUCH_WIDTH, area.x - 32.0)"]
++ 	var actions: Control = $Layout / Frame / Actions
+~ ["\tvar chrome", [69, 10, 38], "tab_bar().get_combined_minimum_size().y"]
+~ ["\tchrome +", [37, 37, 57], "theme_stylebox(&\"panel\")", [37, 52, 73]]
++ 	# 16 for the margins of settings_tab.tscn, 8 between tabs and buttons, 24 around everything.
++ 	var room: float = area.y - actions.get_combined_minimum_size().y - chrome - 48.0
++ 	for scroll: ScrollContainer in _touch_scrolls:
++ 		var rows: Control = scroll.get_child(0) as Control
+~ ["\t\tscroll", [37, 14, 39], "clampf(rows.get_combined_minimum_size().y, 0.0, maxf(room, 120.0))"]
+= 39-73

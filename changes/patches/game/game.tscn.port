@@ -1,0 +1,16 @@
+# game/game.tscn
+= 1-42
++ 	if MobilePlatform.is_mobile():
++ 		resized.connect(_fit_screen)
++ 		Settings.changed.connect(_fit_screen)
++ 		_fit_screen()
++ 
++ # Phones: use the whole screen, never narrower than the original frame.
++ func _fit_screen() -> void:
++ 	var wanted : float = default_ratio
++ 	if Settings.fill_screen and size.y > 0.0:
++ 		wanted = maxf(size.x / size.y, default_ratio)
++ 	if not is_equal_approx(ratio, wanted):
++ 		ratio = wanted
+= 43-66
+= 68-653

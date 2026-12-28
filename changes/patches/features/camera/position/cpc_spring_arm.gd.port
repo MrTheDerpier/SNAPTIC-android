@@ -1,0 +1,10 @@
+# features/camera/position/cpc_spring_arm.gd
+= 1-66
++ 
++ 
++ func _enter_tree() -> void :
++ 	super ()
++ 	# Every use casts by hand first, so the automatic cast on each step is wasted.
++ 	if shape_cast and not Engine.is_editor_hint():
++ 		shape_cast.enabled = false
+= 67-164

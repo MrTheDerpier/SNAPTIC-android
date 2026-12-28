@@ -1,0 +1,11 @@
+# actors/player/player_states/player_noclip_state.gd
+= 1-32
+~ [[33, 0, 94], " or TouchControls.is_held(&\"jump\")"]
+= 34-34
+~ [[35, 0, 94], " or TouchControls.is_held(&\"do_marble\")"]
+= 36-38
+~ ["\tvar heading: Vector3 = ", [39, 32, 89], " ", [40, 1, 39]]
++ 	# A thumb can push the stick just a little to fly slowly.
++ 	heading = heading.limit_length() if TouchControls.active else heading.normalized()
+~ [[39, 0, 31], "heading\\"]
+= 41-52

@@ -1,0 +1,7 @@
+# game/viewport_containers/game_viewport_container.gd
+= 1-56
++ 
++ ## Window pixels per viewport pixel.
++ func get_art_scale() -> float:
+~ ["\treturn", [55, 15, 37]]
++ 

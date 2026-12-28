@@ -1,0 +1,105 @@
+# game/post_processing/sharpness_overlay.gd
+= 1-17
++ var _is_mobile_shader: bool = false
++ var _blur_radius: float = 0.75
++ var _sharpen_offset: float = 0.25
+= 18-24
++ 
++ 	if MobilePlatform.is_mobile():
++ 		_use_mobile_shader()
+= 25-43
++ 	if visible and _is_mobile_shader:
++ 		upscale = _pick_pass(source_size, upscale)
+= 44-45
++ 		if _is_mobile_shader:
++ 			_bake_weights(upscale)
+= 46-46
++ 
++ const MOBILE_SHADER: Shader = preload("res://mobile/sharpness_mobile.gdshader")
++ const MAX_PHASES: int = 32
++ const UPSCALE_SHADER: Shader = preload("res://mobile/upscale.gdshader")
++ ## From this many screen pixels per art pixel, sharpening at two per art pixel is enough.
++ const HALF_PASS_UPSCALE: float = 3.5
++ const HALF_PASS_SCALE: int = 2
++ 
++ var _half_view: SubViewport
++ var _half_rect: ColorRect
+~ ["var _upscale", [17, 4, 29]]
++ 
++ 
++ ## Nine texture reads for each of the phone's 2.5 million pixels is a third of the frame. Sharpen
++ ## into a smaller picture and scale that up instead. Returns the scale the sharpening runs at.
+~ ["func _pick_pass(", [37, 5, 26], ", upscale: float) -> float:"]
++ 	var half: bool = upscale >= HALF_PASS_UPSCALE
++ 	if half and not _half_view:
++ 		_half_view = SubViewport.new()
++ 		_half_view.disable_3d = true
++ 		_half_view.gui_disable_input = true
++ 		_half_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
++ 		_half_rect = ColorRect.new()
++ 		_half_rect.material = _material
++ 		_half_view.add_child(_half_rect)
++ 		add_child(_half_view)
++ 		_upscale_material = ShaderMaterial.new()
++ 		_upscale_material.shader = UPSCALE_SHADER
++ 	if _half_view:
++ 		_half_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if half else SubViewport.UPDATE_DISABLED
++ 	if half:
++ 		_half_view.size = source_size * HALF_PASS_SCALE
++ 		_half_rect.size = _half_view.size
+~ ["\t\t_upscale", [45, 2, 34], "picture\", _half_view.get_texture())"]
++ 	material = _upscale_material if half else _material
++ 	return float(HALF_PASS_SCALE) if half else upscale
++ 
++ 
++ func get_half_view() -> SubViewport:
++ 	return _half_view
++ 
++ 
++ func _use_mobile_shader() -> void :
+~ ["\t_blur_radius = _material.g", [45, 13, 34], "blur_radius\")"]
+~ ["\t_sharpen_offset = _material.g", [45, 13, 34], "sharpen_offset\")"]
++ 	var fast: = ShaderMaterial.new()
++ 	fast.shader = MOBILE_SHADER
+~ ["\tfast", [45, 11, 34], "sharpen_fac\", _material.g", [45, 13, 34], "sharpen_fac\"))"]
+~ ["\tfast", [45, 11, 34], "source\", source_viewport.get_texture())"]
++ 	material = fast
++ 	_material = fast
++ 	_is_mobile_shader = true
++ 
++ 
++ ## The weights from sharpness.gdshaderinc, once per position a screen pixel can have in a source pixel.
++ func _bake_weights(upscale: float) -> void :
++ 	var phases: int = MAX_PHASES
++ 	if is_equal_approx(upscale, roundf(upscale)) and upscale <= MAX_PHASES:
++ 		phases = int(roundf(upscale))
++ 	var sigma: float = sqrt(pow(maxf(_blur_radius / 3.0, 0.0001), 2.0) + 1.0 / (12.0 * upscale * upscale))
++ 	var blur: = PackedVector3Array()
++ 	var shifted: = PackedVector3Array()
++ 	blur.resize(MAX_PHASES)
++ 	shifted.resize(MAX_PHASES)
++ 	for phase: int in phases:
++ 		var at: float = (phase + 0.5) / phases
++ 		var base: = _pixel_weights(at, sigma)
++ 		blur[phase] = base
++ 		shifted[phase] = base + _pixel_weights(at - _sharpen_offset, sigma) + _pixel_weights(at + _sharpen_offset, sigma)
+~ [[45, 1, 34], "phases\", phases)"]
+~ [[45, 1, 34], "blur_weights\", blur)"]
+~ [[45, 1, 34], "shifted_weights\", shifted)"]
++ 
++ 
++ ## Gaussian centred on [param at], integrated over source pixels -1, 0 and 1. Sums to one.
++ func _pixel_weights(at: float, sigma: float) -> Vector3:
++ 	var edges: Array[float] = []
++ 	for edge: int in range(-1, 3):
++ 		edges.append(_gauss_cdf(edge - at, sigma))
++ 	var weights: = Vector3(edges[1] - edges[0], edges[2] - edges[1], edges[3] - edges[2])
++ 	return weights / (weights.x + weights.y + weights.z)
++ 
++ 
++ func _gauss_cdf(x: float, sigma: float) -> float:
++ 	var t: float = x / (sigma * sqrt(2.0))
++ 	var t2: float = t * t
++ 	var erf: float = signf(t) * sqrt(1.0 - exp( - t2 * (4.0 / PI + 0.147 * t2) / (1.0 + 0.147 * t2)))
++ 	return 0.5 * (1.0 + erf)
++ 

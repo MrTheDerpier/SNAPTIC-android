@@ -1,0 +1,11 @@
+# features/windows/notepad_window/notepad_window.gd
+= 1-44
++ 
++ func _apply_touch_layout() -> void :
++ 	for button: Control in file.get_parent().get_children():
++ 		TouchUi.grow(button, Vector2(56.0, 40.0))
++ 	var popup: PopupMenu = file.get_popup()
++ 	popup.add_theme_font_size_override(&"font_size", 16)
++ 	TouchUi.enlarge_popup(popup, 18)
++ 	_touch_open_size = Vector2(440.0, 320.0)
++ 

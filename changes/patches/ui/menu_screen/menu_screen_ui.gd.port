@@ -1,0 +1,39 @@
+# ui/menu_screen/menu_screen_ui.gd
+= 1-12
++ 	if MobilePlatform.is_mobile():
++ 		_setup_touch()
+= 13-15
++ 
++ 
++ func _setup_touch() -> void :
++ 	for side: String in ["left", "top", "right", "bottom"]:
++ 		add_theme_constant_override("margin_" + side, 12)
+~ ["\tvar title_margin: MarginContainer", [6, 25, 66], "\""]
++ 	title_margin.add_theme_constant_override(&"margin_top", 8)
++ 	title_margin.add_theme_constant_override(&"margin_bottom", 48)
++ 
++ 	# The logo takes whatever height the buttons leave over.
+~ ["\tvar logo: TextureRect", [6, 25, 81], "TextureRect\""]
++ 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++ 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
++ 	logo.custom_minimum_size = Vector2(0.0, 80.0)
++ 	logo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+~ ["\tvar menu_buttons: Control", [6, 25, 92], "\""]
++ 	menu_buttons.size_flags_vertical = Control.SIZE_FILL
++ 	for button: Button in menu_buttons.get_children():
++ 		TouchUi.grow(button, Vector2(220.0, 54.0))
++ 		button.add_theme_font_size_override(&"font_size", 22)
++ 	quit.text = "Exit"
++ 
+~ ["\tvar icon", [5, 28, 57], "/BottomLeftBar/SnapticIconSVG\""]
++ 	icon.custom_minimum_size = Vector2(44.0, 44.0)
+~ ["\tvar version_label: Labe", [5, 36, 57], "/BottomLeftBar/VersionLabel\""]
++ 	version_label.add_theme_font_size_override(&"font_size", 12)
++ 
++ 	for logo_link: Node in $"Everything Else/Links".get_children():
++ 		var link: TextureRect = logo_link as TextureRect
++ 		if link:
++ 			link.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++ 			link.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
++ 			link.custom_minimum_size = Vector2(160.0, 48.0)
+= 16-73

@@ -1,0 +1,8 @@
+# features/windows/data_lens/data_lesn.gd
+= 1-14
++ 	add_to_group(&"data_lens")
+= 15-26
++ 
++ func _apply_touch_layout() -> void :
++ 	_touch_open_size = Vector2(360.0, 260.0)
++ 

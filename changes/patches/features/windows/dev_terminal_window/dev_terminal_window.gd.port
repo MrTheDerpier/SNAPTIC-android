@@ -1,0 +1,24 @@
+# features/windows/dev_terminal_window/dev_terminal_window.gd
+= 1-43
++ 
++ ## Tab completion and the arrow key history have no on-screen keyboard equivalent, so add buttons.
++ func _apply_touch_layout() -> void :
++ 	TouchUi.grow(dev_terminal.line_edit, Vector2(0.0, 44.0))
++ 	var row: HBoxContainer = HBoxContainer.new()
++ 	dev_terminal.add_child(row)
++ 	dev_terminal.move_child(row, dev_terminal.line_edit.get_index())
++ 	_add_touch_key(row, "Complete", dev_terminal._complete)
++ 	_add_touch_key(row, "Older", dev_terminal._step_history.bind(1))
++ 	_add_touch_key(row, "Newer", dev_terminal._step_history.bind(-1))
++ 	_touch_open_size = Vector2(480.0, 300.0)
++ 
++ 
++ func _add_touch_key(row: HBoxContainer, key_text: String, action: Callable) -> void :
++ 	var button: Button = Button.new()
++ 	button.text = key_text
++ 	button.focus_mode = Control.FOCUS_NONE
++ 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
++ 	button.custom_minimum_size = Vector2(72.0, 40.0)
++ 	button.pressed.connect(action)
++ 	row.add_child(button)
++ 

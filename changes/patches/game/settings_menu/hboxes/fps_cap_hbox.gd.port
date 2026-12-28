@@ -1,0 +1,42 @@
+# game/settings_menu/hboxes/fps_cap_hbox.gd
+= 1-6
++ const TOUCH_PRESETS: Array[int] = [30, 45, 60, 90, 120, 144, 165]
+= 7-9
++ var _touch_steppers: Array[Button] = []
+= 10-26
++ 	for stepper: Button in _touch_steppers:
+~ ["\t\tstepper", [26, 8, 34]]
+= 27-27
++ 
++ 
++ ## The spin box arrows are too small for fingers, so step through common rates instead.
++ func _apply_touch_style() -> void :
+= 15-15
++ 	TouchUi.enlarge_check_box(uncapped)
++ 	var spin_box: SpinBox = control as SpinBox
++ 	spin_box.editable = false
++ 	_add_touch_stepper("-", -1, spin_box.get_index())
++ 	_add_touch_stepper("+", 1, spin_box.get_index() + 1)
++ 
++ 
++ func _add_touch_stepper(stepper_text: String, direction: int, at_index: int) -> void :
++ 	var stepper: Button = Button.new()
++ 	stepper.text = stepper_text
++ 	stepper.custom_minimum_size = Vector2(52.0, TouchUi.MAIN_TARGET)
++ 	stepper.pressed.connect(_step_preset.bind(direction))
++ 	add_child(stepper)
++ 	move_child(stepper, at_index)
++ 	_touch_steppers.append(stepper)
++ 
++ 
++ func _step_preset(direction: int) -> void :
++ 	var current: int = roundi((control as SpinBox).value)
++ 	var target: int = current
++ 	for preset: int in TOUCH_PRESETS:
++ 		if direction > 0 and preset > current:
++ 			target = preset
++ 			break
++ 		if direction < 0 and preset < current:
++ 			target = preset
++ 	(control as SpinBox).value = target
+= 28-33

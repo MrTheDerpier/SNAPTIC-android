@@ -1,0 +1,5 @@
+# features/magnet/magnet_sphere.tscn
+= 1-12
++ radial_segments = 32
++ rings = 16
+= 13-133

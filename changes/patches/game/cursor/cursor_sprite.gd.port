@@ -1,0 +1,4 @@
+# game/cursor/cursor_sprite.gd
+= 1-40
+~ [[37, 0, 23], "art_scale()"]
+= 42-42

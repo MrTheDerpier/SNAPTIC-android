@@ -1,0 +1,23 @@
+# features/windows/video_player_window/video_player_window.gd
+= 1-48
+~ [[49, 0, 84], "_get_hidden_controls_offset()", [49, 112, 139]]
+= 50-87
++ 
++ ## Tapping inside the window shows the controls, tapping elsewhere hides them (see _process).
++ func _get_hidden_controls_offset() -> float:
++ 	if MobilePlatform.is_mobile():
+~ ["\t\treturn maxf(video_controls.size.y,", [49, 83, 112], ")"]
+~ ["\treturn", [49, 83, 112]]
++ 
++ 
++ func _apply_touch_layout() -> void :
++ 	var seek_slider: HSlider = %SeekSlider
++ 	TouchUi.enlarge_slider(seek_slider, 40.0, Image.INTERPOLATE_NEAREST)
++ 	var time_label: Label = seek_slider.get_child(0) as Label
++ 	time_label.offset_top = 32.0
++ 	time_label.offset_bottom = 32.0
++ 	TouchUi.grow(pause_button, Vector2(48.0, 48.0))
++ 	for button: Button in pause_button.get_parent().get_children():
++ 		TouchUi.grow(button, Vector2(44.0, 44.0))
++ 	_touch_open_size = Vector2(420.0, 360.0)
++ 

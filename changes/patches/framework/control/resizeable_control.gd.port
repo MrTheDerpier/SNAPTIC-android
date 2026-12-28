@@ -1,0 +1,12 @@
+# framework/control/resizeable_control.gd
+= 1-141
+~ [[142, 0, 46], " * scale"]
+= 143-144
++ 
++ 
++ ## How far the bottom and right edges may be dragged.
++ func _get_resize_bounds() -> Vector2:
+~ ["\treturn", [141, 58, 81]]
+= 145-149
++ 	var bounds: = _get_resize_bounds()
+= 151-170

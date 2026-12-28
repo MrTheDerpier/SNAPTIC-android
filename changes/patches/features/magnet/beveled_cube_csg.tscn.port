@@ -1,0 +1,7 @@
+# features/magnet/beveled_cube_csg.tscn
+= 1-20
+~ ["\tset_process(", [24, 8, 31], ")"]
+= 21-31
++ 	if has_meta(&\"ready_made\"): # Prepared for phones, bevel included
++ 		return
+= 32-88

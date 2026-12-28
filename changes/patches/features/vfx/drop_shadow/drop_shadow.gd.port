@@ -1,0 +1,63 @@
+# features/vfx/drop_shadow/drop_shadow.gd
+= 1-8
++ 
++ 
++ ## Taking the picture means drawing the level a second time. It shows this much more ground than the
++ ## shadow needs on every side, so that it can be reused until the shadow gets close to its edge.
++ const SPARE: float = 2.0
++ ## Moving up or down further than this could bring another floor into play.
++ const SPARE_HEIGHT: float = 0.25
++ ## Something could still have moved below.
++ const MAX_REUSES: int = 5
++ 
++ ## How many pictures were taken by all shadows, for the performance meter.
++ static var captures: int = 0
++ 
++ var _captured_at: Transform3D = Transform3D(Basis(), Vector3.INF)
++ var _reuses: int = 0
+= 9-60
+= 53-53
++ 		RenderingServer.frame_pre_draw.connect(_update_capture)
++ 
++ 
++ func _update_capture() -> void :
+~ ["\tif not", [138, 24, 45], ":"]
++ 		sub_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
++ 		_captured_at.origin = Vector3.INF
++ 		return
++ 	var now: Transform3D = camera_holder.global_transform.orthonormalized()
++ 	_reuses += 1
++ 	if _reuses <= MAX_REUSES and _captured_at.origin.is_finite() and not _is_above_mover()\
++ 	and now.basis.y.dot(_captured_at.basis.y) > 0.9999:
++ 		var moved: Vector3 = (_captured_at.affine_inverse() * now.origin).abs()
++ 		if maxf(moved.x, moved.z) < SPARE and moved.y < SPARE_HEIGHT:
++ 			return
++ 	_reuses = 0
++ 	_captured_at = now
++ 	captures += 1
++ 	sub_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+~ [[131, 0, 48], "to_capture\", Projection((now * Transform3D(Basis(), Vector3.UP * overlap_height)).affine_inverse()))"]
++ 
++ 
++ func _is_above_mover() -> bool:
++ 	var ray: = get_parent().get_parent() as RayCast3D
++ 	if not ray or not ray.is_colliding():
++ 		return false
++ 	var floor_body: Object = ray.get_collider()
++ 	return floor_body is AnimatableBody3D or floor_body is RigidBody3D or floor_body is CharacterBody3D
+= 61-103
+~ ["\tvar spare: float = 0.0 if", [58, 30, 54], " else SPARE"]
+~ ["\tvar spare_height: float = 0.0 if", [58, 30, 54], " else SPARE_HEIGHT * 2.0"]
+~ ["\tvar ground", [23, 25, 61], "+ Vector2.ONE * spare * 2.0"]
+~ ["\tvar capture_size: = Vector3(ground", [122, 39, 70], " + spare_height, ground.y)"]
++ 	_captured_at.origin = Vector3.INF
+~ [[104, 0, 35], "ground"]
+= 105-107
++ 	camera.size = ground.y
+~ [[109, 0, 24], " + spare_height"]
+= 110-110
+~ [[111, 0, 39], "ground / pixel_size)"]
+= 112-132
+~ [[98, 0, 48], "capture_size\", capture_size)"]
+~ [[133, 0, 70], "capture_size)"]
+= 134-139

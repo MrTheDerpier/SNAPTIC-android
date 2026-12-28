@@ -1,0 +1,7 @@
+# game/debug/debug_overlay.gd
+= 1-18
++ 	if MobilePlatform.is_mobile() and not is_visible_in_tree():
+= 53-53
++ 		new_extra_line = false
++ 		return
+= 19-79

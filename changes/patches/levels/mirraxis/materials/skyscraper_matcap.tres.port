@@ -1,0 +1,6 @@
+# levels/mirraxis/materials/skyscraper_matcap.tres
+= 1-33
++ 	// Clamped because the filtered lookup can return invalid numbers on some drivers, and those
++ 	// stay black even under the fog.
+~ ["\tALBEDO = clamp(", [34, 10, 61], ", vec3(0.0), vec3(1.0));"]
+= 35-47

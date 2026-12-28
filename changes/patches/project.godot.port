@@ -1,0 +1,33 @@
+# project.godot
+= 1-12
++ config/name="SNAPTIC"
++ config/version="1.14"
+= 15-15
+~ [[16, 0, 39], ", \"Forward Plus\")"]
++ config/quit_on_go_back=false
+= 17-37
++ TouchControls="*res://mobile/touch_controls.gd"
+= 38-41
++ window/handheld/orientation=4
++ window/frame_pacing/android/enable_frame_pacing=false
+= 42-49
+~ [[50, 0, 40], "dialogue_importer/plugin.cfg\")"]
+= 51-347
++ [input_devices]
++ 
++ pointing/emulate_mouse_from_touch=false
++ 
+= 348-382
++ [threading]
++ 
++ worker_pool/max_threads=3
++ 
++ [rendering]
++ 
++ renderer/rendering_method.mobile="forward_plus"
++ textures/vram_compression/import_etc2_astc=true
++ driver/depth_prepass/enable=false
++ rendering_device/staging_buffer/max_size_mb=16
++ rendering_device/vsync/swapchain_image_count=4
++ 
+= 383-397

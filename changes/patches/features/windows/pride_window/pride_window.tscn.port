@@ -1,0 +1,19 @@
+# features/windows/pride_window/pride_window.tscn
+= 1-30
++ 	if MobilePlatform.is_mobile():
++ 		_drag_window(event)
++ 		return
+= 31-33
++ 
++ 
++ # On touch the picture works as a big drag handle; the on-screen button leaves window mode.
+~ ["func _drag_window", [30, 15, 43]]
++ 	var window := owner as WindowControl
+~ ["\tif not window or not", [31, 3, 35], "or", [31, 61, 81], "!", [31, 82, 102]]
++ 		return
++ 	if event.pressed:
++ 		window.grab(ResizeableControl.ResizingType.MOVE)
++ 	else:
++ 		window.release()
+~ [[32, 1, 39]]
+= 34-50

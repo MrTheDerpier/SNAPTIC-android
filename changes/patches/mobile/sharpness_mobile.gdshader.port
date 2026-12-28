@@ -1,0 +1,41 @@
+# mobile/sharpness_mobile.gdshader
+~ ["// Same picture as", [1, 43, 68], "canvas/custom_sharpness.gdshader for a fraction of the work."]
++ //
++ // The original evaluates 36 cumulative Gaussians and 25 texture taps for every screen pixel. The
++ // Gaussians depend only on where a screen pixel falls inside its source pixel, and that repeats for
+~ ["// every source pixel, so", [11, 39, 60], " bakes them once. The outer ring of the 5x5 window lies"]
++ // over three sigma away, leaving 9 taps. Reading the world viewport directly also avoids copying
++ // the whole screen first.
+= 3-4
+~ [[5, 0, 20], ", blend_disabled;"]
+= 6-6
++ const int MAX_PHASES = 32;
+= 8-8
+~ ["uniform sampler2D source :", [9, 51, 83]]
+= 12-12
++ uniform int phases = 32;
+~ [[17, 0, 26], "= 1.0;"]
++ // Weights of the previous, current and next source pixel, per phase.
++ uniform vec3 blur_weights[MAX_PHASES];
++ uniform vec3 shifted_weights[MAX_PHASES];
+= 21-23
++ 	vec2 grid = UV * vec2(resolution);
++ 	ivec2 cell = ivec2(floor(grid));
++ 	ivec2 phase = clamp(ivec2(fract(grid) * float(phases)), ivec2(0), ivec2(phases - 1));
++ 	vec3 blur_x = blur_weights[phase.x];
++ 	vec3 blur_y = blur_weights[phase.y];
++ 	vec3 shifted_x = shifted_weights[phase.x];
++ 	vec3 shifted_y = shifted_weights[phase.y];
++ 	ivec2 last = resolution - 1;
+= 25-25
++ 	vec3 total = vec3(0.0);
++ 	for (int j = 0; j < 3; j++) {
++ 		for (int i = 0; i < 3; i++) {
++ 			float blur = blur_x[i] * blur_y[j];
++ 			float sharp = 10.0 * blur - shifted_x[i] * shifted_y[j];
++ 			ivec2 at = clamp(cell + ivec2(i - 1, j - 1), ivec2(0), last);
++ 			total += texelFetch(source, at, 0).rgb * mix(blur, sharp, sharpen_fac);
++ 		}
+= 37-37
++ 	COLOR = vec4(max(total, vec3(0.0)), 1.0);
+= 39-40

@@ -1,0 +1,67 @@
+# game/cursor/cursor.gd
+= 1-27
++ const TOUCH_NOWHERE: Vector2 = Vector2(-10000.0, -10000.0)
+= 28-67
++ 	TouchControls.active_changed.connect(_on_touch_active_changed)
+= 68-256
++ 	return point_in(viewport, _pointer.position)
++ 
++ 
+~ ["## Maps a window position into [param viewport], through every nested", [259, 47, 68], "."]
+~ ["func point", [256, 17, 39], ", window_point", [268, 44, 66]]
+~ [[257, 0, 20], "window_point"]
+= 258-296
++ 
++ 
++ func touch_press(at: Vector2, double_tap: bool = false) -> void :
+= 142-142
+= 318-318
++ 	_pointer.move_to(at, _bounds())
+= 143-143
+= 295-295
++ 	_emit_button(MOUSE_BUTTON_LEFT, true, double_tap)
++ 
++ 
+~ ["func touch_move(at: Vector2, relative: Vector2, velocity", [488, 26, 46]]
+~ [[102, 1, 22], "velocity"]
++ 	_pointer.move_to(at, _bounds())
+= 143-143
+~ ["\t", [488, 5, 26], ")"]
++ 
++ 
++ func touch_release() -> void :
+~ ["\tif not", [285, 7, 32], "MOUSE_BUTTON_LEFT):"]
++ 		return
++ 	_emit_button(MOUSE_BUTTON_LEFT, false)
++ 	_emit_hover_out()
++ 
++ 
++ ## Lets go of a press without clicking what is under it, e.g. when a tap turns into a scroll.
++ func touch_cancel() -> void :
+~ ["\tif not", [285, 7, 32], "MOUSE_BUTTON_LEFT):"]
++ 		return
++ 	_emit_hover_out()
++ 	_emit_button(MOUSE_BUTTON_LEFT, false, false, 1.0, TOUCH_NOWHERE)
++ 
++ 
++ ## A lifted finger hovers nothing, so buttons and 3D objects must not stay highlighted.
++ func _emit_hover_out() -> void :
+= 489-490
++ 	motion.position = TOUCH_NOWHERE
+~ [[492, 0, 26], "TOUCH_NOWHERE"]
+= 496-497
++ 
++ 
++ func _on_touch_active_changed(_active: bool) -> void :
+= 67-67
+= 360-360
+= 297-387
++ 	if TouchControls.active:
+~ ["\t", [391, 0, 20], "Input.MOUSE_MODE_VISIBLE"]
++ 		return
+= 388-419
+~ [[420, 0, 33], " and not TouchControls.active"]
+= 421-578
++ 	if TouchControls.active:
++ 		return
+= 579-599

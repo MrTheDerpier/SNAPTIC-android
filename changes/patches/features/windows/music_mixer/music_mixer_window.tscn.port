@@ -1,0 +1,7 @@
+# features/windows/music_mixer/music_mixer_window.tscn
+~ [[1, 0, 21], "6", [1, 22, 58]]
+= 2-5
+~ [[5, 0, 20], "Script", [5, 56, 99], "music_mixer_window.gd\" id=\"4\"]"]
+= 6-14
++ script = ExtResource("4")
+= 15-48

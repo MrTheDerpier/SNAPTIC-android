@@ -1,0 +1,12 @@
+# features/windows/welcome_window/welcome_window.tscn
+~ [[1, 0, 22], "6", [1, 23, 59]]
+= 2-13
+~ [[4, 0, 20], "Script", [4, 54, 100], "welcome_window.gd\" id=\"12\"]"]
+= 14-94
++ 	if MobilePlatform.is_mobile():
++ 		text1 = text1.replace(
+~ ["\t\t\t\t\\\"", [546, 0, 134], "\\\","]
+~ ["\t\t\t\t\\\"Tap", [546, 109, 133], " to", [546, 7, 32], "open the taskbar[/i][/color][/b] and use windows like this. Tap it again to get back to playing.\\\")"]
+= 95-444
++ script = ExtResource("12")
+= 445-645

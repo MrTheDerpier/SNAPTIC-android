@@ -1,0 +1,77 @@
+# autoloads/settings/settings.gd
+= 1-148
++ var max_fps: int = 60 if OS.has_feature("mobile") else 0:
+= 150-233
++ ## Touch: multiplier on top of "one screen-height swipe turns the camera about 200 degrees".
+~ ["var touch", [120, 10, 37], "1.0:"]
+= 53-53
+~ ["\t\ttouch", [122, 8, 28], "clampf(value, 0.2, 3.0)"]
+= 70-70
++ 
++ 
+~ ["var touch_button", [193, 16, 36]]
+= 53-53
+~ ["\t\ttouch_button", [195, 14, 39], "7, 1.6)"]
+= 70-70
++ 
++ 
++ var touch_opacity: float = 0.6:
+= 53-53
++ 		touch_opacity = clampf(value, 0.15, 1.0)
+= 70-70
++ 
++ 
+~ ["var haptic", [204, 16, 39]]
+= 53-53
++ 		haptics_enabled = value
+= 70-70
++ 
++ 
++ ## Mobile only: use the whole screen instead of the original 4:3 frame.
++ var fill_screen: bool = true:
+= 53-53
++ 		fill_screen = value
+= 70-70
++ 
++ 
++ ## Mobile only: renders the 3D view at twice the resolution, like the desktop version. Expensive.
++ var smooth_3d: bool = false:
+= 53-53
++ 		smooth_3d = value
+= 70-70
++ 
++ 
++ ## Mobile only: frame rate and render timings in the corner.
++ var show_performance: bool = false:
+= 53-53
++ 		show_performance = value
+= 70-70
++ 
++ 
++ ## Mobile only: shows on-screen buttons for the debug menu and dev terminal.
++ var developer_tools: bool = false:
+= 53-53
++ 		developer_tools = value
+= 70-70
++ 
++ 
+= 234-258
++ 		&"fill_screen", &"smooth_3d", &"show_performance", 
+= 259-262
+~ ["\t\t&\"touch", [254, 72, 92], "&\"touch_button_scale\", &\"touch_opacity\", &\"haptics_enabled\", "]
++ 		&"developer_tools", 
+= 263-374
++ 	if MobilePlatform.is_mobile():
+~ ["\t", [375, 0, 31], [400, 10, 46], ")"]
++ 	else:
+~ ["\t", [375, 0, 64]]
+= 376-523
+~ ["func get_touch", [518, 14, 45]]
+~ [[525, 0, 35], "touch_look_sensitivity"]
++ 
+= 524-549
+~ [[550, 0, 27], "PAUSED:"]
++ 			# Android may kill a backgrounded app without another callback.
++ 			if _save_pending:
++ 				save_to_disk()
+= 550-595

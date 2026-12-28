@@ -1,0 +1,655 @@
+{
+ "copies": {
+  "actors/auralyn/art/Auralyn_imported.scn": ".godot/imported/Auralyn.blend-51ffe6af0af81ff76acec2441b6ebc93.scn",
+  "actors/player/art/anon_rig_imported.scn": ".godot/imported/anon_rig.blend-ca77b3559b5bedcb1eecd3a68a75429e.scn",
+  "actors/valence/Valence_imported.scn": ".godot/imported/Valence.blend-f72eeb344dbc608c8bd033a20bd06f6a.scn",
+  "actors/zip/Zip_imported.scn": ".godot/imported/Zip.blend-7f65fe6f69d369ef74451d62aae403cc.scn",
+  "levels/mirraxis/mirraxis_layout_top_down_imported.scn": ".godot/imported/mirraxis_layout_top_down.blend-9e50f22631e65681d299313d45c84e48.scn",
+  "levels/mirraxis/mirraxis_prefabs/decorations/globe_imported.scn": ".godot/imported/globe.blend-5f80dfdad265c88d1f75f570327d0096.scn",
+  "levels/mirraxis/mirraxis_prefabs/decorations/planet_imported.scn": ".godot/imported/planet.blend-a6ccc8c2fa2062b43d54e208891b28c5.scn",
+  "levels/mirraxis/mirraxis_prefabs/meshes/wall_imported.scn": ".godot/imported/wall.glb-309cc21f28f37b2f51ee09b1e39f212b.scn"
+ },
+ "remove": [
+  ".assets",
+  ".autoconverted",
+  "actors/auralyn/art/Auralyn.blend.import",
+  "actors/player/art/anon_rig.blend.import",
+  "actors/valence/Valence.blend.import",
+  "actors/zip/Zip.blend.import",
+  "audio/sfx/d_hit/D-HIT 9.mp3.import",
+  "gdre_export.log",
+  "levels/_shared/prefabs/memory_card/memory_card.blend.import",
+  "levels/mirraxis/mirraxis_demo.blend.import",
+  "levels/mirraxis/mirraxis_demo.glb.import",
+  "levels/mirraxis/mirraxis_layout_top_down.blend.import",
+  "levels/mirraxis/mirraxis_prefabs/decorations/globe.blend.import",
+  "levels/mirraxis/mirraxis_prefabs/decorations/planet.blend.import"
+ ],
+ "patches": {
+  "actors/auralyn/auralyn.tscn": {
+   "from": "actors/auralyn/auralyn.tscn",
+   "before": "e7f4dd77f951f891d7618713301a9f1d1ec0f771c1c0364b5d0cf2a13876eb8b",
+   "after": "1e0c2d0a9a3dd191671666db87d71411e1d50191526ae7ab81250aacfba3c13e"
+  },
+  "actors/player/art/textures/anon_matcap2.png.import": {
+   "from": "actors/player/art/textures/anon_matcap2.png.import",
+   "before": "cf209a77d1be95db7d03f46122920a27b92713dafc58a25e7be4e510c3bac129",
+   "after": "9f47f75835c25b441f922f08caebbd59579aad55bd95d40e5993d928c4a8a205"
+  },
+  "actors/player/art/textures/basic_1.png.import": {
+   "from": "actors/player/art/textures/basic_1.png.import",
+   "before": "8e822e6d8179d3fa4f8895ddedb449d67d590814840f6427e4344f439a771fe4",
+   "after": "bdf12a1bb9f89fc45b95032d246d2f8c697897aabb728d0cacdc78aa0186600d"
+  },
+  "actors/player/player.tscn": {
+   "from": "actors/player/player.tscn",
+   "before": "26f72af16d175fee29749af2453ae3216f38eec8070d95fe6d7fab55373e493f",
+   "after": "384b57cb5b07c768a04e681ebddbab44ac85450303d4af0de2396e2ae1ec8164"
+  },
+  "actors/player/player_interactor.gd": {
+   "from": "actors/player/player_interactor.gd",
+   "before": "f19b8cb7858d3ebbb7669c8f97d2624648dc1fa874d95307cf48794d5eca4b4b",
+   "after": "be6870ec5376c0c6406925be47d955feb47e7470bbd48cb210d9505fd2fd8047"
+  },
+  "actors/player/player_states/player_noclip_state.gd": {
+   "from": "actors/player/player_states/player_noclip_state.gd",
+   "before": "3b9aa10601e7ace353f9b3e44572aced99194b6ba7d875c7a13b1c1ed3b5664e",
+   "after": "9bca1cf74fa3d0e55db6c8c7dc4b685b4ebb0e990db1b555fa310e0d8a324edb"
+  },
+  "actors/valence/textures/valence_checker.png.import": {
+   "from": "actors/valence/textures/valence_checker.png.import",
+   "before": "53ecc459a67d1ca493115b3d082d8313265e5a6343af36f4413da227c6010f83",
+   "after": "66fd73fb018ac10bd41625c921fb676cad67c54dcaeb2cc65181f0c54a5625ec"
+  },
+  "actors/valence/valence_body.tscn": {
+   "from": "actors/valence/valence_body.tscn",
+   "before": "719c1180d5db905c2ca43e56a657640d644869120f5f98e274d11ed962d8537e",
+   "after": "e3a6214ee504a79c7c231f1121327a068d739ea47b40be564cd538075dc58723"
+  },
+  "actors/zip/dialogue/zip_dialogue.dialogue": {
+   "from": "actors/zip/dialogue/zip_dialogue.dialogue",
+   "before": "c97e193c1a20f4164a3a372127e9b1bd37f92d7937e28b7a67fa8f613fe9d2f4",
+   "after": "d10bbcb44cd07baf0afc4567667790d5cb4eb5e5639be322c7a1f1a195b53a83"
+  },
+  "actors/zip/textures/rgb pixels.jpg.import": {
+   "from": "actors/zip/textures/rgb pixels.jpg.import",
+   "before": "998055a8eea8a328b92273ae30fa370295c829ec71ac381eb51475ad54213eb6",
+   "after": "3e4333fdcdec55f13b95289afba233b1638318ebe034a691fd0c9c3a40cdaf36"
+  },
+  "actors/zip/zip.tscn": {
+   "from": "actors/zip/zip.tscn",
+   "before": "3315129fb97286e223bb9245fbc3ebc6001e362ac026dbd408a2ab0a226a9235",
+   "after": "6928358bf5d63dab0508201c12e7bcca819ec2572109056a85fbd372ce788bdb"
+  },
+  "addons/asset_placer/ui/plane_preview/plane_texture.svg.import": {
+   "from": "addons/asset_placer/ui/plane_preview/plane_texture.svg.import",
+   "before": "bc23137405fee81ba6c720deb5864c9a4a7733f15ad9bc98c9caab98b3c219bb",
+   "after": "7f1817931dc9ae5489562503fd969a5543ae5e01f5a4b4ee4d51160f2a16c025"
+  },
+  "addons/godot_retro/samples/common/map1_psone/tex_debug.png.import": {
+   "from": "addons/godot_retro/samples/common/map1_psone/tex_debug.png.import",
+   "before": "a4c85982c8fa5803fd6ef518d63037c6ea00cbc676d7697f120db33ea6f264a0",
+   "after": "d28acc473795841491fa0242cfe915b3593db5ab50ec5cb9942c29ab49f09cd7"
+  },
+  "addons/godot_retro/samples/common/map2_city/tex_city_view.jpg.import": {
+   "from": "addons/godot_retro/samples/common/map2_city/tex_city_view.jpg.import",
+   "before": "9a1ef23715c8cbebaa12fd8e8704c6fa4610a1af067e5e53beb8c8641f42fd1d",
+   "after": "8410954b7076bb35ec96d0ca2f0bc79a6cbb14d69bd06d83a2d08d3ec50054a2"
+  },
+  "addons/godot_retro/samples/common/map2_city/tex_light_ray.png.import": {
+   "from": "addons/godot_retro/samples/common/map2_city/tex_light_ray.png.import",
+   "before": "5c37d13ef9b0de629c67537522ce2d99f7b151d89a3d0dc8a30825e595a5bd74",
+   "after": "226b45b87432ba1683671c38a391d7ca200c18b4379a8f22e6505538f2694632"
+  },
+  "addons/godot_retro/samples/common/map3_mannequins/checkerboard.png.import": {
+   "from": "addons/godot_retro/samples/common/map3_mannequins/checkerboard.png.import",
+   "before": "52230280b9eaf06b0ce24bf07223dac118159d31bf867c6211b0679f310dab69",
+   "after": "7f7006f7b49a942e97612c05878e604d9660e16e75c29be8aa8a0b5695275750"
+  },
+  "addons/godot_retro/samples/common/map3_mannequins/checkerboard_n.png.import": {
+   "from": "addons/godot_retro/samples/common/map3_mannequins/checkerboard_n.png.import",
+   "before": "a06afceb99188f54936be9c65b923e3755810e825f1b0a0a6e3ca5362a0fde64",
+   "after": "0d44b03f29183aa17de02e1c19fcf6be791f4ab7eee8155ad09312c33a5c17eb"
+  },
+  "addons/godot_retro/samples/common/map3_mannequins/checkerboard_s.png.import": {
+   "from": "addons/godot_retro/samples/common/map3_mannequins/checkerboard_s.png.import",
+   "before": "152e8c00b9d2fe90304df8848b123e2e8c2b29b3e448573394b40f9589567137",
+   "after": "23cf55a13d5d1b642fe25bbd6407d24d72e0f883ed7f536b214a9f0cf839a3b1"
+  },
+  "addons/godot_retro/samples/common/map3_mannequins/tex_mannequin.jpg.import": {
+   "from": "addons/godot_retro/samples/common/map3_mannequins/tex_mannequin.jpg.import",
+   "before": "184c0257205ad9cba1673429268656af160cb9cb6e11e1d949136c0dffc5a1d9",
+   "after": "ccc4b7f23753f3dbdb152a3e4632e22c03f9f5a24ac5af5038fd78c9c621c608"
+  },
+  "addons/godot_retro/samples/common/map3_mannequins/tex_mannequin_n.jpg.import": {
+   "from": "addons/godot_retro/samples/common/map3_mannequins/tex_mannequin_n.jpg.import",
+   "before": "ebda8c0b487f196ca2452e380c3dbed7c89b07e3d0d8794c9fddae7b1532e140",
+   "after": "d6c8586357efacfe9209f9d98483105204c549cd4de479d59c9cde1d0d6f29a5"
+  },
+  "addons/godot_retro/samples/common/map4_2d/tex_grass.png.import": {
+   "from": "addons/godot_retro/samples/common/map4_2d/tex_grass.png.import",
+   "before": "a50d3ae5126c6a7265661dc46854412449b495c3ed8eaf65a11e967951e19a56",
+   "after": "e17c100312653897c91da0deb03f320d1a12a1d94c818c2cd73e9faaae097c8c"
+  },
+  "addons/godot_retro/samples/common/map4_2d/tex_house1.png.import": {
+   "from": "addons/godot_retro/samples/common/map4_2d/tex_house1.png.import",
+   "before": "5f7574337032cb6b4a2881d1dbd2a408388d78e0da1d0a90d7ddf0d11813693d",
+   "after": "c6754481ae3762500863322804df2ea5bf57f4cd0f3ea1eaa3c7f34e2ceca56d"
+  },
+  "addons/godot_retro/samples/common/map4_2d/tex_sky.jpg.import": {
+   "from": "addons/godot_retro/samples/common/map4_2d/tex_sky.jpg.import",
+   "before": "0644ed9b6e6ecaa3cd99dd5c56d9eca3f68da334bb2e990dbfb867656343b6f7",
+   "after": "8a256c56fc8ac46ce32255f2169faef201b12390741588dae591539a89998c3f"
+  },
+  "addons/godot_retro/samples/common/map4_2d/tex_sun.jpg.import": {
+   "from": "addons/godot_retro/samples/common/map4_2d/tex_sun.jpg.import",
+   "before": "22c8043355157306a674b5ab1cb957e4114f2bdfba7b4c0ad18957ea44128d73",
+   "after": "8888432e38988213162726f799ee70386d7b9b5b139ff667a3804f257abf61b4"
+  },
+  "addons/godot_retro/samples/common/map4_2d/tex_tree.png.import": {
+   "from": "addons/godot_retro/samples/common/map4_2d/tex_tree.png.import",
+   "before": "2ebe284a143cb1098995454d149235c9262b4a914665a1a85e2b39a2ddfc4863",
+   "after": "3ebb656eb944e548f9558ae583e76c78305927cbeb7e881b4c5f611e9262eb2f"
+  },
+  "addons/godot_retro/textures/bluenoise128x128.png.import": {
+   "from": "addons/godot_retro/textures/bluenoise128x128.png.import",
+   "before": "1676764f6d05199d4c02cc95346d5f3b9bfa6bbae17eeba94c3fa47b318f4398",
+   "after": "ed1966de2ac6a8516b9e8a7aabd4b72da3d073f184f260c1ff259810033dba5a"
+  },
+  "art/textures/basic_shapes/double_triangle.png.import": {
+   "from": "art/textures/basic_shapes/double_triangle.png.import",
+   "before": "a3b50253096d8fec2ca208f46ed73733e9745e8c221bc1026c30f93ed4bb96ac",
+   "after": "88800235df4989ca9c932b0f864d684edcbc720fb4d92276c1a8a5baabce7d59"
+  },
+  "art/textures/basic_shapes/triangle.png.import": {
+   "from": "art/textures/basic_shapes/triangle.png.import",
+   "before": "70659e5c0b485e396aeb19757d6da02bb4bb604bbcf7cc62a0eef7aa04bbe3f0",
+   "after": "d55e2d6f40c8eed30d31c9ec6a4769b5e65eece6e3e8adb9101358aed1a243d2"
+  },
+  "art/textures/misc/normal_sphere.png.import": {
+   "from": "art/textures/misc/normal_sphere.png.import",
+   "before": "eda6372c8b231eb9387305466690dec6e9dac5d4b6c8c7d9eb3f8869053099e1",
+   "after": "575f4a4788f2391a9c725103ddbc9701344d2ce151465cc6af80dc53c293c127"
+  },
+  "art/textures/misc/uv_test.png.import": {
+   "from": "art/textures/misc/uv_test.png.import",
+   "before": "0c11e0edfbde8075a4e3414860e656a9acf793c3672c21eb0eee74d377834555",
+   "after": "820fea3fd5901bdaf00ace8afbf4a81eb84b19b7285c18fa3c70525dc43323b5"
+  },
+  "art/textures/particles/bubble_pop.png.import": {
+   "from": "art/textures/particles/bubble_pop.png.import",
+   "before": "f75fd69c26692a6281e07574a429b4b0f1634ce1b78fce43656516ad42b590cf",
+   "after": "0e273fe9e1946d4275bb368434176c46d1a9a26b9bbf8c01d886f4023f5f4b26"
+  },
+  "art/textures/particles/lightning_spritesheet.png.import": {
+   "from": "art/textures/particles/lightning_spritesheet.png.import",
+   "before": "19f5cc039f7f712ecb110dc13ceee7202d666dbc3936a2137f2cbd2456cdf2b4",
+   "after": "1e29b11c0670b54f3428094ab3fa912e223582235c6ad4e0337d8b53af103be2"
+  },
+  "art/textures/particles/star_thinning.png.import": {
+   "from": "art/textures/particles/star_thinning.png.import",
+   "before": "2290fb18f64c5f112870f2373c8e7f813e43bc3675e2cbf0d1791f86d23767cb",
+   "after": "c0e22285421b290927bae24044d1da59ebdb391774785e16ce7af2b39306c311"
+  },
+  "autoloads/button_prompts/button_prompt_manager.gd": {
+   "from": "autoloads/button_prompts/button_prompt_manager.gd",
+   "before": "5209c2665876075e2281eca7a9d9f60c9d4c86b0462380f682297d7708f3fa43",
+   "after": "8945eac396d55dcea8c9b48ae1e11b8a6f905e9ecbd2159abe70f8629ab728cf"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Flairs/Double/flair_small_check.png.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Flairs/Double/flair_small_check.png.import",
+   "before": "906d817d90224b1cef6537e1b26a64735fd25a93d6d125b77069f551584f2b6e",
+   "after": "a27d0a1517a2c7741632fd49945eae2d70e10f5313d8f1fe9997517df704041c"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Flairs/Vector/X.svg.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Flairs/Vector/X.svg.import",
+   "before": "d42403177769899875677e4fca8d2efdfbb3740bd213514f46473c6e2a0d2e2d",
+   "after": "0ad708b3a2b8f3ae34447e04d3c171c0ee6403f325c70db2630cac2693b32166"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Keyboard_&_Mouse/Double/keyboard_e.png.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Keyboard_&_Mouse/Double/keyboard_e.png.import",
+   "before": "82461e40f9626cbf52fc20b3e223154d09dd4ca2d5d514828e8b58de3915c9d8",
+   "after": "e44ed9eb6fe3d97ca97f88c437959dcc31bcf960d1c7ca62e2fd26fc8e35c5d9"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Keyboard_&_Mouse/Vector/keyboard_e.svg.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Keyboard_&_Mouse/Vector/keyboard_e.svg.import",
+   "before": "a7a77cfe7321a18c50d54024d904bf708c9cde7fbedef506c3e5755d9dc4da3c",
+   "after": "f88c46800895e971c1da1aba433f3b52f827b57d57085503420a969824c850f6"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Keyboard_&_Mouse/Vector/keyboard_e_outline.svg.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Keyboard_&_Mouse/Vector/keyboard_e_outline.svg.import",
+   "before": "d60469769255f65ffb533ba8f42c04d441d039dec59019fd6084032b0c864426",
+   "after": "c4b275d270714c6fd0cdf36d5ef3a5170eb4e8d76a28e19e4ac68b283577630a"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/PlayStation Series/Vector/playstation_trigger_r2_alternative.svg.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/PlayStation Series/Vector/playstation_trigger_r2_alternative.svg.import",
+   "before": "f7d4461783d0ac3d726cf6351a8fc87ecf03633f841c5ad98061e2ee65e83198",
+   "after": "bf52442c8dcf97b4afeb067f0b1418ba3b2e6d0eda33aa2469a23ad5fbde682a"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Steam Controller/Double/steam_button_start_icon_outline.png.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Steam Controller/Double/steam_button_start_icon_outline.png.import",
+   "before": "80fb0364709e980202d79eb3ef7dc038dd584a53c7ac2c9a838aab0deb35ae89",
+   "after": "9908c6df15156dff58a9dba5968875962a296aa2753fd95c4f056b31330fa7e1"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Default/xbox_button_a.png.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Default/xbox_button_a.png.import",
+   "before": "f67f9d6e272490f76be8b22021183da6bb26be18238fbfb0cd9c48aa56894fbd",
+   "after": "d52b4a3f9f4f6dd3fee0c97c6dbbc6b9b3d247e0981755bbdead86047fca5a0c"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Default/xbox_button_x.png.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Default/xbox_button_x.png.import",
+   "before": "f58a6ecd6165c722bd38f2145092cb4dc8d8e3dfef05d215d79445d4eacab7d7",
+   "after": "658cddc6afa03407f106683ed1b6c31bf1234879a8d636c2245579e030fe63db"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Default/xbox_button_x_outline.png.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Default/xbox_button_x_outline.png.import",
+   "before": "ae232695f2c156d8b0cea628848fa8ad74e87c5caeed7a948c4da41a1bebc9b3",
+   "after": "ab65fb3943a276a87c2811db4c11d98eb30f19a8355311e44cdf67406eebf44a"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Vector/xbox_button_a.svg.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Vector/xbox_button_a.svg.import",
+   "before": "6439826f4c19f461e652fbea0c1924eceeb4436026a59fbc382568e8310e777a",
+   "after": "93d7fb439ff2d6a2e0a0716da88d4b621e72994dc1ef940080e98faa31b81ed1"
+  },
+  "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Vector/xbox_button_a_outline.svg.import": {
+   "from": "autoloads/button_prompts/kenney_input_prompts/Xbox Series/Vector/xbox_button_a_outline.svg.import",
+   "before": "25fd8301954107ed73cca232bcecc8328d9835be07342174866889786f964e23",
+   "after": "e3923193c1a0dfa2b4f479fe461edafd10b1760208c17867f56580e5388c8c52"
+  },
+  "autoloads/input/game_input.gd": {
+   "from": "autoloads/input/game_input.gd",
+   "before": "fec762d502b75fa06578f83b03c877c22d8543c3bfb909d611260b73c61e82df",
+   "after": "2da1d31f730de8ab944704163c950903c4a45ffce3e3364355747873b70a9328"
+  },
+  "autoloads/input/look_input.gd": {
+   "from": "autoloads/input/look_input.gd",
+   "before": "685abbe3ff1fd1fa4f4f299800c5992efe9c1d78809895772feb4cfbae3a7e70",
+   "after": "dabd6e76ecd83305ea8552a2cce103bc0486ac23e1168728e51a46e88f5f6b88"
+  },
+  "autoloads/settings/settings.gd": {
+   "from": "autoloads/settings/settings.gd",
+   "before": "f411020532e1a558de2d14aa43dae85f291f3a0bf7c88f194db6a6232883906e",
+   "after": "ed68444fac796a0570ba09911576706c5447d30118120a2dff26795a068d68f9"
+  },
+  "features/camera/position/cpc_spring_arm.gd": {
+   "from": "features/camera/position/cpc_spring_arm.gd",
+   "before": "1ced58dc13b238ba4bd2fc5c7e6dd194d455bd727ba1b903d20194acaafa4fd8",
+   "after": "b69a6a40089c0e3abbf37457109f6e96a91cd08a9a819f435bfa91f4fba20814"
+  },
+  "features/checkpoint/flag_triangular.svg.import": {
+   "from": "features/checkpoint/flag_triangular.svg.import",
+   "before": "190c53b884e565999523bde969c24cdb5bd461c4854c5c0dcb4c958c3b428696",
+   "after": "705f18020b12424d0b0c6244d1d49f348d1fa26084d8677097030fb02fe77ac6"
+  },
+  "features/interactables/dialogue/dialogue_balloon.gd": {
+   "from": "features/interactables/dialogue/dialogue_balloon.gd",
+   "before": "c83930451a3ae1abb1d225d83bf08859e3d7f7c0f066cafbf1a5f5b669fecec3",
+   "after": "56e5d91437d07caa82f48ae1f53ba7b776c2dce351059542b09d4d52d344e220"
+  },
+  "features/interactables/dialogue/dialogue_balloon.tscn": {
+   "from": "features/interactables/dialogue/dialogue_balloon.tscn",
+   "before": "c6507685160461c51be6cbe667b2739d545d6ae60828ff170ba414c1428ca79d",
+   "after": "2570799784a594ad7bd0e1e8b5a4fd8c6c4e608f4d4569aa827532fd8c9433d8"
+  },
+  "features/magnet/beveled_cube_csg.tscn": {
+   "from": "features/magnet/beveled_cube_csg.tscn",
+   "before": "c7212a15bca390ca3c7151a51cdf1015d992f4bcd8de2a682c82d67cdb9e2f26",
+   "after": "c6bea78a07b0a02d78e56c3373d1286e87f0360a31bd353d1e86b36cc2116b51"
+  },
+  "features/magnet/magnet_sphere.tscn": {
+   "from": "features/magnet/magnet_sphere.tscn",
+   "before": "6537ecaf126daf2c2223a9e4a0b71ba5573de9595260277a5b64483f84628f28",
+   "after": "f354c00c93ec9b7d223bc9039b3c85b29795566bb99fdf93fcdff125c0857569"
+  },
+  "features/physics_objects/wood_block/snaptic_wood.png.import": {
+   "from": "features/physics_objects/wood_block/snaptic_wood.png.import",
+   "before": "8f085794f03750cde5e8a7379399c67ce1eae0e4f82eccd31ce1c695025ebdda",
+   "after": "b57fde200caf0c99e88ddb68a9f141bd0c39a43044eafac5937326143a5e9b7e"
+  },
+  "features/teleport/teleport_action.gd": {
+   "from": "features/teleport/teleport_action.gd",
+   "before": "ee586a593efa42ee95e1c80c3e671c7ccd9e0bed36082704531c77b05683cd92",
+   "after": "ff8d09ae5532e9edd3a456c0a6b15a677b1b696a1d534f4d97b55e50e248f8c1"
+  },
+  "features/vfx/drop_shadow/drop_shadow.gd": {
+   "from": "features/vfx/drop_shadow/drop_shadow.gd",
+   "before": "fc447cad498e3a591bee1a0c44927b120b31108637457be26d8a6eb167350aeb",
+   "after": "ab2b68c5940498bbd979b5c664e686c3b03e64d366688d0b200db2257e3e29b4"
+  },
+  "features/vfx/from_blast_out/air.png.import": {
+   "from": "features/vfx/from_blast_out/air.png.import",
+   "before": "0a82e5ceab97ca085662c493b62013312e27e58cdd6af133b8b4e1a55afd2b38",
+   "after": "a2f3cee874675e815260f54574d356d0af90ed68ba4a79b290b1c53b283ea0e2"
+  },
+  "features/vfx/other/bounce_effect.tscn": {
+   "from": "features/vfx/other/bounce_effect.tscn",
+   "before": "7d0cf09fa65623e9c8d39d11610e9b452ddbfec791da76ba3965071ffd9978b9",
+   "after": "a6a0c5485ef1bda595da466dc46cc02d89895366ea98dbc9b6c2cf6a82e19316"
+  },
+  "features/vfx/other/cirlce.png.import": {
+   "from": "features/vfx/other/cirlce.png.import",
+   "before": "3110c6bd1b42b78fbba5041d7ae629360519aaab0603c753cf2664bfdbdfafa3",
+   "after": "3a4577fb46e38f065d705723f76b86386d117c70f730ddce2685532140b78e6a"
+  },
+  "features/windows/_shared/taskbar.gd": {
+   "from": "features/windows/_shared/taskbar.gd",
+   "before": "b034963fda4b240a78a66d22caa425726ecf8cfc81bba20f0e3a2dc6b756938e",
+   "after": "d1a3cb1a1b3cfe966b3080b803deaa40393424db0ba9fd5e74e3c855508c1b38"
+  },
+  "features/windows/_shared/window_control.gd": {
+   "from": "features/windows/_shared/window_control.gd",
+   "before": "2a3db099a13e9e71a96656ea7fabed649a682b0d766a4acba9bc94098d7b3827",
+   "after": "1a2458c7423e71659265541eca342e71dd6326d5a1976a5d5a2eb5100b2e95ef"
+  },
+  "features/windows/_shared/window_control.tscn": {
+   "from": "features/windows/_shared/window_control.tscn",
+   "before": "03b1ebcbacbf411d1c108cbabd670491d3813df183be3eb823432229a2b48abe",
+   "after": "e3c18cc8d6d4334e26b3c609765064cca06d794c63677ba474dc17b7e1848468"
+  },
+  "features/windows/are_you_sure_window/are_you_sure_window.gd": {
+   "from": "features/windows/are_you_sure_window/are_you_sure_window.gd",
+   "before": "56d0edb3dd6d83a04f60a0119f1289d3c23cacff7bdd02e83331c66af1589131",
+   "after": "587e3974c4bf1c8f425183b42e91a143e13f57d321abb1b21fdc3f974f2eb59a"
+  },
+  "features/windows/cube_percent_window/good_job_window.gd": {
+   "from": "features/windows/cube_percent_window/good_job_window.gd",
+   "before": "c3e927c2ee013cbfc19a5373ff90e5f1910eaa2a949e45c84c007f9d15949d0a",
+   "after": "7dd0c65e14a8af573438bb3a1ebfb0d121fc61d5292d116445f1b175ef1f217f"
+  },
+  "features/windows/data_lens/data_lens.tscn": {
+   "from": "features/windows/data_lens/data_lens.tscn",
+   "before": "6ff393a27f5a0b20936d1507dc01b7e62c6ad0b258a0a842e7828917a9f94aae",
+   "after": "2f260bb5df538bf675dd8d251923347fa357358682a73d21ca4dc20771e860da"
+  },
+  "features/windows/data_lens/data_lesn.gd": {
+   "from": "features/windows/data_lens/data_lesn.gd",
+   "before": "e8d07b6db4a588e2bd70bc446cbcf68a89ba02c3b0577d750055864d06979bca",
+   "after": "9893357d2e72c98001bd539843d554f33c0b2a6a28a018619326832486e35f33"
+  },
+  "features/windows/dev_terminal_window/dev_terminal_window.gd": {
+   "from": "features/windows/dev_terminal_window/dev_terminal_window.gd",
+   "before": "d0b870caa283a20f2b653f0c071bc5ad7d4a039aae9e30c864ee955f609e863b",
+   "after": "7ed5999caaa8a6d43f7e8812e2b9357f7880f2d540ad4f76fd1688ae6fe82a3a"
+  },
+  "features/windows/music_mixer/layer_controller.tscn": {
+   "from": "features/windows/music_mixer/layer_controller.tscn",
+   "before": "c972ddeac2bcf9fd50cc6d0c0ffea18dd14b56c7f43eb34dba0613cc727a39c5",
+   "after": "c9a9df32c94fd30623e434cd8c9072f0991a714e492753097225d9fc07c73ced"
+  },
+  "features/windows/music_mixer/music_mixer_window.tscn": {
+   "from": "features/windows/music_mixer/music_mixer_window.tscn",
+   "before": "61075bf730879c32c3872fc8026ac11b127f8e755f950a72558e821ef69592c9",
+   "after": "90631fa17149008ea7d3c1014ded3928ca04c2f0cd5a92376008fcf8ca0e2bc9"
+  },
+  "features/windows/notepad_window/notepad_window.gd": {
+   "from": "features/windows/notepad_window/notepad_window.gd",
+   "before": "6110982bbe3f4d5aa2774dbd1fd1a8794611b809e051b7458c30cf57f0a60315",
+   "after": "a2349b5f52dc259411b4a4222a9b507eaa688f8944c9924c30489c96540f63f9"
+  },
+  "features/windows/pause_window/pause_window.gd": {
+   "from": "features/windows/pause_window/pause_window.gd",
+   "before": "db5f8da987be93cb0986d4ff8aa1e50105b448d6b383be4ae3f0376da9930fb7",
+   "after": "13a4425216350cdb2d06a2df21740071c7b7634335b3852099659bfc8aa0537f"
+  },
+  "features/windows/phone_window/phone_window.gd": {
+   "from": "features/windows/phone_window/phone_window.gd",
+   "before": "f6f0d83a5c989c5e854adf6ea68d77f948ae83d369eb627bff3fb5ea4c2466aa",
+   "after": "d12ebcf4b9bf9366653a56aac996af1f7d1d908deea26784e59d4e182bd0a8f2"
+  },
+  "features/windows/pride_window/pride_window.tscn": {
+   "from": "features/windows/pride_window/pride_window.tscn",
+   "before": "f348ab11a8df8cfd65c1f8f7c5b416032741ae63b071551c5b262957d4f24c64",
+   "after": "cafedfd028252f0972895f12d7d5d5f916cd3eb3dfb747c630ab44c91a2d6305"
+  },
+  "features/windows/video_player_window/video_player_window.gd": {
+   "from": "features/windows/video_player_window/video_player_window.gd",
+   "before": "4568db7bb1b1fa208b0783c6e22e39fd2c934b9c01e01cde6736e2afda5de6d4",
+   "after": "7c7b4fbbf5a19afd2e049adf00284f55924da35b4349dcce23a488f5c278a0f5"
+  },
+  "features/windows/welcome_window/welcome_window.tscn": {
+   "from": "features/windows/welcome_window/welcome_window.tscn",
+   "before": "96a810ba541ccfb54e86b439fe21c1f1cf841ce6b3da4c3b51c9c31d6fcd16ef",
+   "after": "2af2001bd26a450c48aa7e6c2adefc4d0e4516034c905e556bef8b4e73e93d4f"
+  },
+  "framework/components/movement/flair_arrow_long.svg.import": {
+   "from": "framework/components/movement/flair_arrow_long.svg.import",
+   "before": "1514a5002cf4c41a208e7ac725e4faeafb736bdaac097a133a88193e5bd71e20",
+   "after": "bca88b515d00e2e381c34a8b7dc66de9588e67a381a47ff31c4e0bb32c927f5a"
+  },
+  "framework/control/resizeable_control.gd": {
+   "from": "framework/control/resizeable_control.gd",
+   "before": "00b39235a029d1df62bdcb6b3eea3c9ce873c28f4637c46d7648af2a8ad4e3b3",
+   "after": "12d008fa56af4d2a5f5a9db31d750f2ea681cbe26a3e39a21b73d24279a307bc"
+  },
+  "game/cursor/cursor.gd": {
+   "from": "game/cursor/cursor.gd",
+   "before": "fa716cf33e1d284833fb3f17c1e78ecafdeff2aa3e1566504f5e6289c8139a87",
+   "after": "9367360d75d70ad2cdb297220a455f180cffd927d260e4cdb0b55455ccbae570"
+  },
+  "game/cursor/cursor_sprite.gd": {
+   "from": "game/cursor/cursor_sprite.gd",
+   "before": "a8c617c170305b0366a746668a23b03ba91661674a2c2ab60cb336b5edbe23f7",
+   "after": "0fb000197320fe02205f9b6f644d848bb74a229af673c9dc88551df1f90703ea"
+  },
+  "game/cursor/pointer_picker.gd": {
+   "from": "game/cursor/pointer_picker.gd",
+   "before": "ebfcdfb6a35dca3209c54d6305795bdc9782d791a4bcb2313544fcdc0ff8fefb",
+   "after": "ba86536e4666231097e6362b176289fc02c7f0d1d781080b5a1827c42f31b5a8"
+  },
+  "game/cutscene_player/cutscene_player.gd": {
+   "from": "game/cutscene_player/cutscene_player.gd",
+   "before": "a2c3aea77af97b4d28125e78af3ae0560c88dc04433bf25a20aa0e5ff769dade",
+   "after": "600f8d0a8484d29f2191dee079a56ad258e922b9cca2981ca52678243c4d738e"
+  },
+  "game/debug/debug_menu.gd": {
+   "from": "game/debug/debug_menu.gd",
+   "before": "14624e604ace3cfdaecd550512f62dea6b35a12ae017a406b356318d4a51dec6",
+   "after": "36d676c1e936ebefcd4590059a9f2a6ee715f6079b87da591c0bf6f3ffc34fc5"
+  },
+  "game/debug/debug_overlay.gd": {
+   "from": "game/debug/debug_overlay.gd",
+   "before": "8206fefc74e5ed783f5a5afdd9f3a2a9e4cebd68045598d7af8a97c6aa7aa7c2",
+   "after": "85f71569f9ec4f2c0a309aa97dae0a7e5af43f2718dbf8783d9e0559e77a335f"
+  },
+  "game/game.gd": {
+   "from": "game/game.gd",
+   "before": "b626f828fb522b2b67b2b490428fe5c205da03b8772a1dbfc28e4a94df829322",
+   "after": "c404c7c5df5f6f100faafbbee07bfb4bfaf9ca03e23e4eb68fc124872180b915"
+  },
+  "game/game.tscn": {
+   "from": "game/game.tscn",
+   "before": "4d9d54bd4c8f32777bc343c976a8c8bcb0dab8718833d3ac938dc0b8fa8e5059",
+   "after": "78b83bbb27dd140afd50162f0c2e57d422c26ef40f1f86a5a069faacd2e30d1f"
+  },
+  "game/post_processing/sharpness_overlay.gd": {
+   "from": "game/post_processing/sharpness_overlay.gd",
+   "before": "cac25db4f65d4be9f7e398308245f2ad58054eeba09f6d180c92bad9cc3244ac",
+   "after": "fb300a6f94e35025470fed124942b016dc05a14957259cec0756e1b8e93627bc"
+  },
+  "game/post_processing/theora_mosh/mosh_error.glsl": {
+   "from": "game/post_processing/theora_mosh/mosh_unpack.glsl",
+   "before": "6e7d3bba6654c2100446d8770d62abadeb026cace3587debd3e3a11b4f23e328",
+   "after": "4b6d0285b235aa9ab278effc0f349414f5036f394bf3e87d5f52422d7139d94b"
+  },
+  "game/post_processing/theora_mosh/mosh_unpack.glsl": {
+   "from": "game/post_processing/theora_mosh/mosh_unpack.glsl",
+   "before": "6e7d3bba6654c2100446d8770d62abadeb026cace3587debd3e3a11b4f23e328",
+   "after": "c8bdb426146718e3f0c5df63b1dc0b410705d838a213a49fd745ac74d6e3f7db"
+  },
+  "game/post_processing/theora_mosh/theora_mosh.gdextension": {
+   "from": "game/post_processing/theora_mosh/theora_mosh.gdextension",
+   "before": "a0b091a9f6f74da96cdd13bc9b73dbe524a7aaa695b97d200a35ce8f1716db92",
+   "after": "f7ab4e016d6e9388879276e3feaed3de332baf3f4fdf3f2ee631660efc831698"
+  },
+  "game/post_processing/theora_mosh/theora_mosh_effect.gd": {
+   "from": "game/post_processing/theora_mosh/theora_mosh_effect.gd",
+   "before": "6909bd54ef4ab21b86586aaf4944e233e46b107fc636c2e6de3ebbdb68cc9291",
+   "after": "c509fecc69f85b62bf0209b43c935eef51d673045b7eb17e74c6e615e54ce688"
+  },
+  "game/settings_menu/hboxes/fps_cap_hbox.gd": {
+   "from": "game/settings_menu/hboxes/fps_cap_hbox.gd",
+   "before": "555504ea65717245c13a47244385660092b847a6a798b25ecf40b27514f6b80e",
+   "after": "4c7dc766c381370b6c176c3ca5a7fdab2d4fb80f71379e0e6b13a1691dbc7173"
+  },
+  "game/settings_menu/hboxes/setting_hbox.gd": {
+   "from": "game/settings_menu/hboxes/setting_hbox.gd",
+   "before": "7a4ab98572971c3893fc471137d31db31b6d9b30d47aae0b9d224ad0f6d4a138",
+   "after": "589438f568de51d9dc71639dff20732817a1ab0dc602c9b5c2180b3156e5884e"
+  },
+  "game/settings_menu/settings_menu.gd": {
+   "from": "game/settings_menu/settings_menu.gd",
+   "before": "fa209e0eb156d515d0d082601f770a9c419162a2c54da7c164a0fa305c7b19e2",
+   "after": "fb1f074085ce53ec149d6f18ff76c0ae3c7571aff86c48cefac6ac950647d44b"
+  },
+  "game/viewport_containers/game_viewport_container.gd": {
+   "from": "game/viewport_containers/game_viewport_container.gd",
+   "before": "ab8e7792fbf08c8ed1e99d3a973b877e8609d0e501c84a2721b46617938b2085",
+   "after": "5989567113b9a7235e4c610481c660fb3bdd20a8336fe262d8e264ea0aa7bc22"
+  },
+  "game/viewport_containers/ui_viewport_container.gd": {
+   "from": "game/viewport_containers/ui_viewport_container.gd",
+   "before": "8cca234ffe30b6e93279db45d3a77d19cb24c816f0cfd244b402d36f204e95e4",
+   "after": "5ef8fe1d8a0320583b09bfb17844f09c6ca49c53f7acf9b9051802dcdf3f78dd"
+  },
+  "levels/_shared/prefabs/glass_tube.tscn": {
+   "from": "levels/_shared/prefabs/glass_tube.tscn",
+   "before": "67c3897a30d9178f631870d3bc9176c07b9460cb224352e1b51e679c2edec089",
+   "after": "b6bd55f824165d0d4ac59cd047fbbbe5cdb093f65164ebab73cbdbeedcb5af81"
+  },
+  "levels/menu_screen_background/menu_screen_background.gd": {
+   "from": "levels/menu_screen_background/menu_screen_background.gd",
+   "before": "60e49693ac651eeb3fa1cd39414a0550ed0c644fa72c1a95b9424a965a1aa9a2",
+   "after": "5ccb8c14d468a0ed44d56f0efdc418632a587649d84d3051cecc0f9afcf60084"
+  },
+  "levels/menu_screen_background/menu_ui/icons/logo.svg.import": {
+   "from": "levels/menu_screen_background/menu_ui/icons/logo.svg.import",
+   "before": "dfa154182c3680b728d5c2818c5eb2c80e2d1b5be8b003380e38d911c49a2510",
+   "after": "29636f3b754a3715b5ff92b17a4d89d03c43673c88493629115c6064f094d89f"
+  },
+  "levels/mirraxis/materials/skyscraper_matcap.tres": {
+   "from": "levels/mirraxis/materials/skyscraper_matcap.tres",
+   "before": "b1f70c4e9cc22c7bef0a751795c1b6a1818a44a198f6916c71e1632a68b86d7b",
+   "after": "ac2d0f695fd2ead7466ca8700daafc0273f08f68aaf9a249ffbb4a66a7ca6a1f"
+  },
+  "levels/mirraxis/mirraxis.tscn": {
+   "from": "levels/mirraxis/mirraxis.tscn",
+   "before": "9d84b8650886192731110241be9eac344e5e760ec4f56c5ddd93c781a7a8d733",
+   "after": "ecc3b8415696a3d82165970b177ce40241f60770660b93d671dd0debf140e5b8"
+  },
+  "levels/mirraxis/mirraxis_prefabs/decorations/globe.tscn": {
+   "from": "levels/mirraxis/mirraxis_prefabs/decorations/globe.tscn",
+   "before": "47865193f38caf6daf46632247fc5f22e1ca7c6abbd9ee7e38e830cc1066a7dc",
+   "after": "0022abfeb46178d0dd8758337c6a63825f560d72846548463066e829cec26bb6"
+  },
+  "levels/mirraxis/mirraxis_prefabs/decorations/lsd_couch.tscn": {
+   "from": "levels/mirraxis/mirraxis_prefabs/decorations/lsd_couch.tscn",
+   "before": "a24ce236d2bb37263dd56c344fc780590c24178adbb0fdbe068640001265a334",
+   "after": "5a55bf4ccbfb1184460dfb085a278e581da15894c6067275f50370053432adf6"
+  },
+  "levels/mirraxis/mirraxis_prefabs/decorations/mirraxis_planet.tscn": {
+   "from": "levels/mirraxis/mirraxis_prefabs/decorations/mirraxis_planet.tscn",
+   "before": "0ca13f7e32eac65fd9423016419a1b46df261d1f02b77f25148f102703659700",
+   "after": "c6e26e1985d27cc823838a86b656178570fdb83d3e8f4d6353b48051f96e12c5"
+  },
+  "levels/mirraxis/mirraxis_prefabs/decorations/ray_table/Ray_Table_basic_1.png.import": {
+   "from": "levels/mirraxis/mirraxis_prefabs/decorations/ray_table/Ray_Table_basic_1.png.import",
+   "before": "55bdd079d556fdc5a13b0e593c7a2da6f4856ac285da68dd22824fdccbcb0e54",
+   "after": "9453a562fecebd34cf17c9024a8d5fe69a53577705bc8614d92f31773774a76c"
+  },
+  "levels/mirraxis/mirraxis_prefabs/decorations/skyscraper_ball.tscn": {
+   "from": "levels/mirraxis/mirraxis_prefabs/decorations/skyscraper_ball.tscn",
+   "before": "64348dbb8d5f18d135cdad0aab6c2a67f4f38c79933aca312a602be4c2641ac3",
+   "after": "54514fcc63a34bd370ff3651e6c54b926017752a6de323f3b2edc0bc7bdf51c3"
+  },
+  "levels/mirraxis/mirraxis_prefabs/walls/mirraxis_wall_short.tscn": {
+   "from": "levels/mirraxis/mirraxis_prefabs/walls/mirraxis_wall_short.tscn",
+   "before": "9a3bbab020e3a22f37285566db21e1d6608a96cb73b2c102fc3dde4043b0300e",
+   "after": "dd225c2de2b20c0974c49ed56ac7da2534188f22d7624b0afea7a49958a49c8a"
+  },
+  "levels/mirraxis/test_levels/alpha_room.tscn": {
+   "from": "levels/mirraxis/test_levels/alpha_room.tscn",
+   "before": "f66377b2545d3e28062cec36301c8fffcfd0091530744c202cd8720597421ee3",
+   "after": "a714ee772ba9e29e4e90ad93d9730658fdd1c91953024913c1c264ed44362122"
+  },
+  "levels/mirraxis/textures/basic_1.png.import": {
+   "from": "levels/mirraxis/textures/basic_1.png.import",
+   "before": "6c11a831fe09329d6e736cb096590d8d4b7bf2e16785541b53b3603eed7d7caf",
+   "after": "845bc3aeb0ec679a3ffcda0064a99122c179fafb7989237b1da019585f689b83"
+  },
+  "levels/mirraxis/textures/bluedoor.jpg.import": {
+   "from": "levels/mirraxis/textures/bluedoor.jpg.import",
+   "before": "331dd25b5680ff9cba17de708563ee783002a82319e6beaa497bc26c09268af0",
+   "after": "db89eeb596ec80b81f9d8dc1426458dc666a14f7a3a00d663c73ba1e26f5856c"
+  },
+  "levels/mirraxis/textures/skyscraper_matcap.jpg.import": {
+   "from": "levels/mirraxis/textures/skyscraper_matcap.jpg.import",
+   "before": "78ebae736a8e370aaf621e96ac016230377b4705cf3f4c7223fdff1a78316d4d",
+   "after": "8a1e3f9f4a6b9cd681440e75e93acaa8deaa7e6736aa70f4178e1f2db77cd01d"
+  },
+  "levels/movement_playtest/dialogue/controls.dialogue": {
+   "from": "levels/movement_playtest/dialogue/controls.dialogue",
+   "before": "4bced774512391a55c140f009537919519cc0288249b9c8912811dfe40ba49a6",
+   "after": "a9c477c11b335184b4ed04eb671a3131019ec0aa2a53b760caf2c090b43c9948"
+  },
+  "levels/movement_playtest/movement_playtest.tscn": {
+   "from": "levels/movement_playtest/movement_playtest.tscn",
+   "before": "bca9c037ddb34fd21dca68e425fd94c75a172f166ed041ffa8547fa74fd18d04",
+   "after": "1853185ab056a8d0806e4282b4d64fb08d78d36a142bffc52b1267182b40c611"
+  },
+  "levels/test_room/kenney_prototype-textures/texture_03.png.import": {
+   "from": "levels/test_room/kenney_prototype-textures/texture_03.png.import",
+   "before": "5b205aff5a7f155d11fd0e0a34297789bb00aaf21628251bc68373ffe134c21b",
+   "after": "44384126e1a308190d42c7217b28c07ca1cfe07c679e4f408d4c58f00bea0ee4"
+  },
+  "levels/test_room/kenney_prototype-textures/texture_06.png.import": {
+   "from": "levels/test_room/kenney_prototype-textures/texture_06.png.import",
+   "before": "bd7a9aabce8d4bf977ba19ed790345ea4efcfa82fecafe32b8d98668ca178e7c",
+   "after": "69d86eae941453cd548dc6ccddc508748fa2121c09d5d053295f98b21485937e"
+  },
+  "levels/test_room/kenney_prototype-textures/texture_07.png.import": {
+   "from": "levels/test_room/kenney_prototype-textures/texture_07.png.import",
+   "before": "6f9b96b254aa937b8cd793df87170ce1d497bf4805c08c619ba35919bdd2e4d9",
+   "after": "73c16e13045d53d36652f4c02065f260e61232701bd0777108d2fbcc622b7646"
+  },
+  "levels/test_room/kenney_prototype-textures/texture_08.png.import": {
+   "from": "levels/test_room/kenney_prototype-textures/texture_08.png.import",
+   "before": "4942c5fb7e03836e7bfd5780545ca23a294ba706aafeeedf9fbce3b70e7f8619",
+   "after": "34630a39d2db369ade7aeba2c9809d0f73b1eb12d02ecf3957e654fe250425c7"
+  },
+  "levels/test_room/kenney_prototype-textures/texture_11.png.import": {
+   "from": "levels/test_room/kenney_prototype-textures/texture_11.png.import",
+   "before": "926b7269125fa094b0e945f6c80a1c6d5738a90b228b778a37151034218bb8a0",
+   "after": "81c80486cb32dd903ee888f1684e76e01d429695b4a6beb439b3b02924404f14"
+  },
+  "levels/test_room/test_room.tscn": {
+   "from": "levels/test_room/test_room.tscn",
+   "before": "d99cca59dcb4bd174f0ec5d6024639731651be2d95892d3b48fd66e4bb241163",
+   "after": "632e48ad4e7bcfeabd52757d0abf67af4d117f53a9b4c7f246e4de653c21595e"
+  },
+  "mobile/sharpness_mobile.gdshader": {
+   "from": "shaders/post_processing/canvas/custom_sharpness.gdshader",
+   "before": "88a95343c3ef7f7b0861a5abcc864d0ae0198771ad211a9a4a5408bf549f64f5",
+   "after": "6e91b94cdbcf2e5ec84872fb4db42d2bc9fec56076b898668275aa4fdd937cb6"
+  },
+  "project.godot": {
+   "from": "project.godot",
+   "before": "61ec3f397ec854406cdfbda40172041b870545f23ada0d1d7ae3cc0384e11f7c",
+   "after": "06a5549c488ca5b3b50aaec38a148f62cbfc57fca919f72c1040f861e5242ffa"
+  },
+  "shaders/drop_shadow/drop_shadow_decal.gdshader": {
+   "from": "shaders/drop_shadow/drop_shadow_decal.gdshader",
+   "before": "d5984f9aa202d7920f336779bca710a90839ecd6710fef225abc7f91ada5534c",
+   "after": "2b8f58ebb649316dcf1fbda6c6e871e5521d3681e53c4089087477e83520b79f"
+  },
+  "ui/menu_screen/menu_screen_ui.gd": {
+   "from": "ui/menu_screen/menu_screen_ui.gd",
+   "before": "5df67e64f26d8cfa6f86f1d702c05a1982f2e3a348fac980819a12f7cabdd685",
+   "after": "f695237683b1fa00aaee63f9cd5baeb4c10c057e8e6ee563f3d8f9cf6cb1e19a"
+  },
+  "ui/windows_screen/taskbar_icon.gd": {
+   "from": "ui/windows_screen/taskbar_icon.gd",
+   "before": "d5227667af0c88754add26ba314bd66e5a58a43054c6877e506e88c4fbffed53",
+   "after": "caf76507eecce4c26d6760b4b084feb91779e38dbe5f56b1299aeec62df4da40"
+  }
+ }
+}

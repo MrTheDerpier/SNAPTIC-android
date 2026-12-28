@@ -1,0 +1,17 @@
+# actors/zip/dialogue/zip_dialogue.dialogue
+= 1-6
++ if is_touch:
++ 	Zip: Drag anywhere on the right to look around, and pinch with two fingers to zoom! [action=zoom_in]
++ else:
+~ ["\t", [7, 0, 87]]
+= 8-75
++ if is_touch:
+~ ["\t", [76, 0, 122], "Tap[/color] [action=pointer_toggle] to open the taskbar!"]
++ else:
+~ ["\t", [76, 0, 182]]
+= 77-131
++ 	if is_touch:
++ 		Zip: You can now drag yourself around! Tap [action=pointer_toggle], then grab yourself with your finger!
++ 	else:
+~ ["\t", [132, 0, 42]]
+= 133-137

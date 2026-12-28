@@ -1,0 +1,32 @@
+# game/viewport_containers/ui_viewport_container.gd
+= 1-2
++ 
++ var _mobile_scale: float = 1.0
+= 3-14
++ 	if MobilePlatform.is_mobile():
++ 		_fit_mobile()
++ 		return
+= 15-50
++ 
++ ## Phones have far more pixels per centimetre than the monitor this UI was drawn for. Render at
++ ## native resolution, but lay out in a smaller logical space so everything ends up finger sized.
++ func _fit_mobile() -> void :
++ 	if size.x < 1.0 or size.y < 1.0:
++ 		return
++ 	stretch_shrink = 1
++ 	_mobile_scale = MobilePlatform.ui_scale_for(minf(size.x, size.y))
++ 	var logical: = Vector2i((size / _mobile_scale).round())
+~ [[33, 0, 20], "get_children():"]
+= 24-24
++ 		if viewport:
++ 			viewport.size_2d_override_stretch = true
++ 			viewport.size_2d_override = logical
++ 
++ 
++ func get_art_scale() -> float:
++ 	return _mobile_scale if MobilePlatform.is_mobile() else super ()
++ 
++ 
+~ ["func to_viewport", [7, 9, 35], "Vector2:"]
++ 	return point / _mobile_scale if MobilePlatform.is_mobile() else super (point)
++ 

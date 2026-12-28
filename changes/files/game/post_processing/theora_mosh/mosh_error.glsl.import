@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dpbfwtumnbw2w"
+path="res://.godot/imported/mosh_error.glsl-b14678d537c58cec6787c153904aed3f.res"
+
+[deps]
+
+source_file="res://game/post_processing/theora_mosh/mosh_error.glsl"
+dest_files=["res://.godot/imported/mosh_error.glsl-b14678d537c58cec6787c153904aed3f.res"]
+
+[params]
+

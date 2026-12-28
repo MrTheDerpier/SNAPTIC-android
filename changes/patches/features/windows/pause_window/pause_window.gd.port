@@ -1,0 +1,11 @@
+# features/windows/pause_window/pause_window.gd
+= 1-57
++ 
++ func _apply_touch_layout() -> void :
++ 	var rows: Node = $ShakeContainer / Panel / MarginContainer / MarginContainer / VBoxContainer
++ 	for node: Node in Helpers.get_all_children(rows):
++ 		if node is Button:
++ 			TouchUi.grow(node as Button, Vector2(130.0, 50.0))
++ 			(node as Button).add_theme_font_size_override(&"font_size", 16)
++ 	_touch_open_size = Vector2(400.0, 340.0)
++ 

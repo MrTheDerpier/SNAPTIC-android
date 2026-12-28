@@ -1,0 +1,20 @@
+# game/settings_menu/hboxes/setting_hbox.gd
+= 1-39
++ 		if MobilePlatform.is_mobile():
++ 			_apply_touch_style()
+= 40-91
++ func _apply_touch_style() -> void :
++ 	custom_minimum_size.y = maxf(custom_minimum_size.y, TouchUi.MAIN_TARGET + 2.0)
++ 	TouchUi.grow(reset_button, Vector2.ONE * TouchUi.MAIN_TARGET)
+= 69-69
++ 		TouchUi.enlarge_check_box(control as CheckBox)
+= 71-71
++ 		TouchUi.grow(control, Vector2(160.0, TouchUi.MAIN_TARGET))
++ 		TouchUi.enlarge_popup((control as OptionButton).get_popup())
++ 	elif control is Slider:
++ 		TouchUi.enlarge_slider(control as Slider)
++ 	elif control:
++ 		TouchUi.grow(control, Vector2(120.0, TouchUi.MAIN_TARGET))
++ 
++ 
+= 92-140

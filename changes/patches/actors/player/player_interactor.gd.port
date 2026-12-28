@@ -1,0 +1,8 @@
+# actors/player/player_interactor.gd
+= 1-12
++ 
++ ## What the player would interact with right now, for the on-screen interact button.
+~ ["static var current_targe", [65, 8, 29]]
+= 13-100
++ 	current_target = area
+= 101-121

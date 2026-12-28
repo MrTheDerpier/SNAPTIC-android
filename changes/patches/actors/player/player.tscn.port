@@ -1,0 +1,9 @@
+# actors/player/player.tscn
+= 1-16
+~ [[17, 0, 31], [17, 56, 96], "_imported.scn\" id=\"15\"]"]
+= 18-761
++ radial_segments = 24
++ rings = 12
+= 762-1180
+~ [[1181, 0, 88], "etc2.ctex\""]
+= 1182-3084

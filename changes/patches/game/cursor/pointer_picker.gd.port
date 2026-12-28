@@ -1,0 +1,47 @@
+# game/cursor/pointer_picker.gd
+= 1-40
+~ ["\t\t_update_over(pick", [41, 20, 66]]
+= 42-42
+~ ["\t\t_update_over(pick", [43, 20, 67]]
+= 44-44
++ 
++ 
++ ## Fingers are thick and the player is small, so while they can be dragged a near miss counts as well.
++ ## Anything that reacts to being touched still goes first when it is directly under the finger.
+~ ["func pick", [47, 10, 91]]
+~ [[52, 1, 24], [41, 15, 36], "pos)"]
++ 	var slop: float = TouchControls.finger_slop_in(get_viewport())
++ 	if slop <= 0.0 or (not hit.is_empty() and not hit.collider.input_event.get_connections().is_empty()):
++ 		return hit
++ 	var player: Player = Global.get_player()
++ 	if not is_instance_valid(player) or not player.is_node_ready() or not player.can_mouse_drag\
++ 	or not player.is_inside_tree() or player.get_viewport() != get_viewport():
++ 		return hit
++ 	var near: Array[Vector2] = []
++ 	for point: Vector3 in _body_points(player):
++ 		if camera.is_position_behind(point):
+= 60-60
++ 		var on_screen: Vector2 = camera.unproject_position(point)
++ 		if on_screen.distance_to(pos) < slop:
++ 			near.append(on_screen)
++ 	near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(pos) < b.distance_squared_to(pos))
++ 	for on_screen: Vector2 in near:
++ 		# Aiming at the body itself keeps walls in front of it in the way.
+~ ["\t\tvar body_hit: Dictionary = ", [41, 15, 36], "on_screen)"]
++ 		if not body_hit.is_empty() and (body_hit.collider == player.characterbody or body_hit.collider is PhysicalBone3D):
++ 			return body_hit
++ 	return hit
++ 
++ 
++ func _body_points(player: Player) -> Array[Vector3]:
++ 	var points: Array[Vector3] = []
++ 	match player.player_mode:
++ 		Player.PlayerModes.CHARACTERBODY:
++ 			for height: float in [0.25, 0.9, 1.5]:
++ 				points.append(player.characterbody.global_transform * Vector3(0.0, height, 0.0))
++ 		Player.PlayerModes.RAGDOLL:
++ 			for bone: Node in player.ragdoll_bone_simulator.get_children():
++ 				if bone is PhysicalBone3D:
++ 					points.append(bone.global_position)
++ 	return points
+= 45-93

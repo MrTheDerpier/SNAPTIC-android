@@ -1,0 +1,17 @@
+# Everything made from the game stays on your computer.
+/work/
+/out/
+/theora_mosh/godot-cpp/
+/theora_mosh/thirdparty/libogg/
+/theora_mosh/thirdparty/libtheora/
+/theora_mosh/build/
+*.apk
+*.exe
+*.pck
+*.dll
+*.keystore
+*.jks
+*.res
+*.scn
+*.png
+__pycache__/

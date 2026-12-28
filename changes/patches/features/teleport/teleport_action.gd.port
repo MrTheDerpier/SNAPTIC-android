@@ -1,0 +1,8 @@
+# features/teleport/teleport_action.gd
+= 1-43
++ 			# Each moshed frame waits on the GPU and encodes video, so phones wrap it up sooner.
++ 			if MobilePlatform.is_mobile():
+~ ["\t", [44, 0, 34], "0.2, 2.5)"]
++ 			else:
+~ ["\t", [44, 0, 35]]
+= 45-94

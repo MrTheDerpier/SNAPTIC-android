@@ -1,0 +1,19 @@
+# levels/menu_screen_background/menu_screen_background.gd
+= 1-1
++ 
++ ## The backdrop was built for 4:3. This makes it wide enough for the longest phones.
++ const TOUCH_BACKDROP_STRETCH: float = 2.0
+= 2-6
++ 	if MobilePlatform.is_mobile():
++ 		_widen_backdrop()
++ 
++ 
++ func _widen_backdrop() -> void :
++ 	var backdrop: MeshInstance3D = $StaticBody3D / front / BackdropMesh
++ 	var plane: PlaneMesh = backdrop.mesh.duplicate() as PlaneMesh
++ 	plane.size.x *= TOUCH_BACKDROP_STRETCH
++ 	backdrop.mesh = plane
++ 	var material: ShaderMaterial = backdrop.get_surface_override_material(0).duplicate() as ShaderMaterial
++ 	material.set_shader_parameter(&"uv_scale", Vector2(TOUCH_BACKDROP_STRETCH, 1.0))
++ 	backdrop.set_surface_override_material(0, material)
+= 7-12

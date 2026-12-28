@@ -1,0 +1,6 @@
+# features/windows/_shared/taskbar.gd
+= 1-10
++ 	if MobilePlatform.is_mobile():
++ 		custom_minimum_size.y = 60.0
+~ ["\t\t", [24, 30, 55], " = Vector2(0.0, 60.0)"]
+= 11-44

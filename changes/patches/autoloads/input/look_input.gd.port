@@ -1,0 +1,15 @@
+# autoloads/input/look_input.gd
+= 1-12
+~ ["var _touch_look", [7, 15, 39]]
++ 
+= 13-18
++ 	_touch_look = Vector2.ZERO
+= 19-36
+~ [[37, 0, 113], "\\"]
++ 	- _touch_look * Settings.get_touch_look_sensitivity()
++ 
++ 
++ ## [param radians] is a camera turn at sensitivity 1.0, right and down positive.
++ func add_touch_look(radians: Vector2) -> void :
++ 	_touch_look += radians
+= 38-99

@@ -1,0 +1,11 @@
+# features/windows/phone_window/phone_window.gd
+= 1-111
++ 
++ func _apply_touch_layout() -> void :
+= 39-39
++ 		TouchUi.grow(button, Vector2(56.0, 44.0))
++ 	TouchUi.grow(hang_up_button, Vector2(56.0, 44.0))
++ 	TouchUi.grow(call_button, Vector2(56.0, 44.0))
++ 	display.add_theme_font_size_override(&"font_size", 24)
++ 	_touch_open_size = Vector2(300.0, 380.0)
++ 

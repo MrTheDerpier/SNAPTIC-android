@@ -1,0 +1,7 @@
+# game/post_processing/theora_mosh/mosh_unpack.glsl
+= 1-16
+~ [[17, 0, 30], "32f", [17, 34, 70], "error_image;"]
+= 18-20
+= 39-77
+~ [[79, 0, 58], "imageLoad(error_image, src / ivec2(8)).x);"]
+= 80-85

@@ -1,0 +1,8 @@
+# features/windows/are_you_sure_window/are_you_sure_window.gd
+= 1-44
++ 
++ func _apply_touch_layout() -> void :
++ 	TouchUi.grow(yes_button, Vector2(96.0, 46.0))
++ 	TouchUi.grow(no_button, Vector2(96.0, 46.0))
++ 	subtext_label.add_theme_font_size_override(&"font_size", 12)
++ 

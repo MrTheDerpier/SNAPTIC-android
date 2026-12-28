@@ -1,0 +1,5 @@
+# levels/mirraxis/mirraxis_prefabs/decorations/skyscraper_ball.tscn
+= 1-12
++ radial_segments = 20
++ rings = 10
+= 13-31

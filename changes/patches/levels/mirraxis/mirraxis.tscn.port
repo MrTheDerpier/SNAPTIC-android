@@ -1,0 +1,11 @@
+# levels/mirraxis/mirraxis.tscn
+= 1-3
+~ [[4, 0, 31], [4, 57, 111], "_imported.scn\" id=\"2\"]"]
+= 5-11522
++ amount = 2500
+= 11524-19410
++ amount = 2500
+= 19412-20512
++ visibility_range_end = 60.0
++ lod_bias = 0.5
+= 20513-21731

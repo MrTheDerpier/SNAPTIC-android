@@ -1,0 +1,13 @@
+# game/debug/debug_menu.gd
+= 1-21
++ 	if MobilePlatform.is_mobile():
++ 		Settings.changed.connect(_on_settings_changed)
++ 		# Sized for a mouse: grow the eye button to something a finger can hit.
++ 		var eye: = $VisibilityButton as Control
++ 		eye.scale = Vector2.ONE * maxf(get_viewport_rect().size.y / 300.0, 1.0)
++ 
++ 
++ func _on_settings_changed() -> void :
++ 	if not Settings.developer_tools and dev_mode:
++ 		dev_mode = false
+= 22-76

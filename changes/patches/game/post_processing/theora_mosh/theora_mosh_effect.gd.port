@@ -1,0 +1,227 @@
+# game/post_processing/theora_mosh/theora_mosh_effect.gd
+= 1-18
+~ ["const ERROR", [17, 10, 48], "error.glsl\")"]
+= 19-44
++ var error_shader: RID
++ var error_pipeline: RID
+= 45-50
++ var error_tex: RID
+= 51-53
++ var _mask_is_empty: bool = false
+= 54-59
+~ ["var err", [55, 7, 46]]
+~ ["var error_out", [55, 9, 46]]
+= 60-71
++ # Mobile path: the GPU hands frames over without stalling and a worker thread encodes them. Several
++ # frames are under way at once, so the smear trails the picture but still moves on every frame.
++ const RING: int = 5
++ 
++ class _Job:
++ 	var tex: RID
++ 	var generation: int
++ 	var frozen: bool
++ 	var resyncs: bool
++ 	var channels: int
+~ [[159, 0, 28]]
+~ [[160, 0, 29]]
++ 	var error: float = INF
++ 
++ var _is_async: bool = MobilePlatform.is_mobile()
++ var _ring: Array[RID] = []
++ var _free_ring: Array[RID] = []
++ var _shown_source: RID
++ var _waiting: Array[_Job] = []
++ var _encoding: _Job
++ var _task: int = -1
++ var _generation: int = 0
++ var _want_resync: bool = false
++ var _capture_shown: bool = false
++ 
+= 72-81
++ 	_capture_shown = false
+= 82-99
++ 	if _is_async:
++ 		# Teleporting before the captured frame is on screen would flash the destination.
+~ ["\t\tvar patienc", [106, 10, 48], "0.25)"]
++ 		while not _capture_shown and not _failed and patience.time_left > 0.0:
+~ ["\t", [109, 0, 26]]
+= 100-118
++ 	if _codec != null and not _is_async:
+= 120-123
++ 	_want_resync = true
++ 	if _codec != null and not _is_async:
+= 125-130
+~ [[113, 0, 41], "stop)"]
+= 132-147
++ 	if _is_async:
++ 		_render_async(buffers, size, channels)
++ 		return
+= 148-171
+~ ["func _render_async(", [138, 5, 33], [223, 25, 68]]
++ 	_collect_job()
+= 150-150
+= 152-155
++ 
++ 	if not _free_ring.is_empty():
++ 		var job: = _Job.new()
++ 		job.tex = _free_ring.pop_back()
++ 		job.generation = _generation
++ 		job.frozen = _frozen
++ 		job.channels = channels
++ 		job.resyncs = _want_resync
+~ ["\t", [156, 0, 63], "job.", [156, 71, 91]]
+~ ["\t\tif", [159, 30, 50], "_async(job.tex, 0, _on_frame_read.bind(job)) == OK:"]
++ 			_want_resync = false
++ 		else:
++ 			_free_ring.append(job.tex)
++ 
+= 167-168
++ 
++ 
+~ ["func _on_frame_read(", [159, 5, 28], ", job: _Job) -> void :"]
++ 	if job.generation != _generation or _codec == null:
++ 		return
++ 	job.source = source
++ 	# When encoding can't keep up, skip frames rather than fall further behind.
++ 	while not _waiting.is_empty() and not _waiting[-1].resyncs:
++ 		_free_ring.append(_waiting.pop_back().tex)
++ 	_waiting.append(job)
++ 	_encode_next()
++ 
++ 
++ func _encode_next() -> void :
++ 	if _encoding or _waiting.is_empty():
++ 		return
++ 	_encoding = _waiting.pop_front()
++ 	for i in _encoding.channels:
+= 149-149
+~ [[200, 0, 20], "encoding.frozen)"]
++ 	if _encoding.resyncs:
+= 125-125
++ 	_task = WorkerThreadPool.add_task(_encode.bind(_codec, _encoding, tex_size), true, "Datamosh")
++ 
++ 
+~ ["static func _encode(codec: Object, job: _Job", [211, 61, 82], "void :"]
++ 	job.decoded = codec.call(&"push", job.source)
++ 	if not job.decoded.is_empty():
++ 		job.error = mean_error(job.source, job.decoded, size)
++ 
++ 
++ func _collect_job() -> void :
++ 	if not _encoding or not WorkerThreadPool.is_task_completed(_task):
++ 		return
++ 	WorkerThreadPool.wait_for_task_completion(_task)
++ 	_task = -1
++ 	var job: _Job = _encoding
++ 	_encoding = null
++ 	if job.decoded.is_empty():
++ 		_free_ring.append(job.tex)
++ 	else:
+~ [[162, 0, 36], "job.decoded)"]
++ 		# The picture on display is compared against the frame it was made from, so that one
++ 		# stays out of the ring.
++ 		if _shown_source.is_valid():
++ 			_free_ring.append(_shown_source)
++ 		_shown_source = job.tex
+= 163-163
++ 		# A frame captured before release() says nothing about how far the smear has settled.
++ 		_error = job.error if job.frozen == _frozen else INF
++ 		if job.resyncs:
++ 			_capture_shown = true
++ 	_encode_next()
++ 
++ 
++ ## The codec must not be freed under the worker, and late frames must not reach the next one.
++ func _cancel_jobs() -> void :
++ 	_generation += 1
++ 	if _task != -1:
++ 		WorkerThreadPool.wait_for_task_completion(_task)
++ 		_task = -1
++ 	_encoding = null
++ 	_waiting.clear()
++ 	_free_ring = _ring.duplicate()
++ 	_shown_source = RID()
++ 
++ 
++ ## Compiles the shaders and opens the codec ahead of time instead of during the first teleport.
++ func warm_up() -> void :
+~ [[144, 0, 28], "failed and", [173, 3, 31], ":"]
++ 		_build(codec_size)
++ 
++ 
++ ## Between teleports mobile keeps the codec and its textures, so starting again costs nothing.
++ func _stop() -> void :
++ 	if not _is_async:
++ 		_teardown()
++ 		return
++ 	_cancel_jobs()
+= 205-205
+= 88-88
++ 
++ 
+= 172-184
+~ ["\t\terror", [185, 6, 44], "ERROR", [185, 48, 68]]
+~ ["\t\terror", [182, 6, 45], "error_shader)"]
+= 185-185
+~ [[186, 0, 75], "error", [186, 47, 98]]
+= 187-192
++ 		_set_uniform(error_uniform, 3)
++ 		_set_uniform(error_out_uniform, 0)
+= 193-201
++ 	if _is_async:
++ 		for i in RING:
+~ ["\t\t\t_ring.append(", [202, 15, 83], ")"]
++ 		_free_ring = _ring.duplicate()
++ 	else:
+~ ["\t", [202, 0, 83]]
+= 203-203
+= 307-307
+~ ["\terror", [202, 8, 29], "(want - Vector2i.ONE) / 8 + Vector2i.ONE, 0,", [230, 14, 44], "32_SFLOAT)"]
+= 204-233
++ 		_mask_is_empty = false
++ 	# Nothing to mark, and nothing marked from before.
++ 	if channels == 0 and _mask_is_empty:
++ 		return
++ 	_mask_is_empty = channels == 0
+= 234-282
+~ [[283, 0, 51], ", "]
+~ ["\t\tformat: RenderingDevice.DataF", [287, 6, 56], ") -> RID:"]
+= 284-286
++ 	fmt.format = format
+= 288-301
++ 		_measure_error(second_tex, push)
+~ ["\t\terr", [294, 4, 26]]
++ 		error_uniform.add_id(error_tex)
++ 		uniforms.append(error_uniform)
+= 305-318
++ 
++ 
++ ## Only the healing after a teleport looks at it.
+~ ["func _measure_error(shown_tex: RID", [293, 23, 46], ") -> void :"]
++ 	if _frozen or heal_error <= 0.0:
++ 		return
+~ ["\terror_out", [298, 5, 25]]
++ 	error_out_uniform.add_id(error_tex)
+~ ["\tdecoded", [298, 5, 25]]
++ 	decoded_uniform.add_id(shown_tex)
+~ [[302, 1, 28]]
+~ [[303, 1, 24], "_shown_source if _is_async else staging_tex)"]
+~ [[305, 0, 52], "error_shader, 0, [error_out_uniform, decoded_uniform, source_uniform])"]
+= 312-312
+~ [[313, 0, 45], "error_pipeline)"]
+= 314-315
+= 307-307
+~ [[316, 0, 32], "(tex_size.x - 1) / 32 + 1, (tex_size.y - 1) / 32 + 1, 1)"]
+= 317-317
+= 319-338
++ 	_cancel_jobs()
+= 339-340
+~ [[341, 0, 40], "error_tex, mask_tex] + _ring:"]
+= 342-344
++ 	_ring.clear()
++ 	_free_ring.clear()
+= 345-345
++ 	error_tex = RID()
+= 346-360
+~ [[361, 0, 41], "error", [361, 32, 54]]
+= 362-364

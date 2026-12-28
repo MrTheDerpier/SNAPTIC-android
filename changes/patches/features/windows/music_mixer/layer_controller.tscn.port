@@ -1,0 +1,5 @@
+# features/windows/music_mixer/layer_controller.tscn
+= 1-16
++ 	if MobilePlatform.is_mobile():
+~ ["\t\tcheck_button.", [50, 0, 30], "64.0, 44.0)"]
+= 17-59

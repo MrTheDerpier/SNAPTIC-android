@@ -1,0 +1,22 @@
+# game/post_processing/theora_mosh/mosh_error.glsl
+= 1-3
++ // How far each 8x8 block of the smear is from the frame it was made from. Every pixel of a block
++ // needs the same answer, so it is worked out once here instead of once per pixel in mosh_unpack.
+= 4-4
+~ [[5, 0, 22], "4, local_size_y = 4", [5, 41, 64]]
+= 6-16
+~ [[20, 0, 30], "32", [20, 35, 55], "writeonly image2D error_image;"]
+= 18-18
+= 17-17
+= 21-21
+= 40-40
+= 23-23
+~ ["    ivec2 block", [42, 12, 47]]
++     ivec2 start = block * ivec2(8);
++     if (start.x >= p.codec_size.x || start.y >= p.codec_size.y)
++     {
++         return;
++     }
+= 25-36
+~ ["    imageStore(error_image, block, vec4(", [37, 11, 57], "));"]
+= 38-39

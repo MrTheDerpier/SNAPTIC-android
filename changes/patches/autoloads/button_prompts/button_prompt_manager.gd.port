@@ -1,0 +1,47 @@
+# autoloads/button_prompts/button_prompt_manager.gd
+= 1-5
+~ [[6, 0, 56], ", TOUCH}"]
+= 7-39
++ }
++ 
+~ ["const TOUCH_ICON", [13, 28, 53], "mobile/icons/\""]
++ ## Hints show the buttons the way they look on the screen.
+~ ["const TOUCH_BUTTON", [13, 28, 53], "mobile/buttons/\""]
++ const TOUCH_ICONS: Dictionary[StringName, String] = {
++ 	&"jump": "jump", 
++ 	&"do_marble": "marble", 
++ 	&"interact": "interact", 
++ 	&"orient_camera": "camera", 
++ 	&"pause": "pause", 
++ 	&"pointer_toggle": "windows", 
++ 	&"zoom_in": "pinch", 
++ 	&"zoom_out": "pinch", 
++ 	&"move_forward": "stick", 
++ 	&"move_back": "stick", 
++ 	&"move_left": "stick", 
++ 	&"move_right": "stick", 
++ 	&"look_up": "look", 
++ 	&"look_down": "look", 
++ 	&"look_left": "look", 
++ 	&"look_right": "look", 
++ 	&"toggle_dev_mode": "dev", 
++ 	&"dev_focus_terminal": "terminal", 
++ 	&"oldest_trick_in_the_book": "pause", 
+= 40-91
+~ ["\tTouchControls.active_", [91, 10, 42], ".unbind(1))"]
+= 92-203
+~ [[211, 1, 45], [227, 5, 39], [295, 30, 52], "TOUCH:"]
++ 		var icon_name: String = TOUCH_ICONS.get(action, "tap")
++ 		var button_path: String = TOUCH_BUTTON_FOLDER + icon_name + "_hint.png"
++ 		var touch_icon: Texture2D
+~ ["\t", [576, 0, 26], "button_path):"]
++ 			touch_icon = load(button_path)
++ 		else:
+~ ["\t\t\ttouch_icon = load(TOUCH_ICON_FOLDER + icon_name + (\"_outline\"", [386, 36, 56], "\"\") + \".svg\")"]
++ 		if touch_icon:
++ 			textures.append(touch_icon)
++ 		return textures
+= 204-230
++ 	if TouchControls.active:
+~ [[353, 0, 28], "TOUCH"]
+= 231-642

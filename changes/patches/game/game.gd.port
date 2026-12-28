@@ -1,0 +1,17 @@
+# game/game.gd
+= 1-7
++ 	if MobilePlatform.is_mobile():
++ 		_drop_unused_views()
++ 		add_child(PerformanceTuner.new())
++ 		return
+= 8-9
++ 
++ ## The depth view feeds a global texture that no shader reads, and no object is on the smear layer.
++ ## Each one still costs a full 3D pass per frame.
++ func _drop_unused_views() -> void :
++ 	var view: Node = $AspectRatioContainer/GameView
++ 	view.get_node(^"WorldViewportContainer/SubViewport/CameraHolder/DepthCameraTransform").free()
++ 	view.get_node(^"WorldViewportContainer/SubViewport/CameraHolder/SmearCameraTransform").free()
++ 	depth_viewport.free()
++ 	view.get_node(^"SmearViewportContainer").free()
++ 

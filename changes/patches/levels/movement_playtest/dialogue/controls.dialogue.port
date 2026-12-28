@@ -1,0 +1,20 @@
+# levels/movement_playtest/dialogue/controls.dialogue
+= 1-9
+~ ["\tse", [3, 5, 34], " = true"]
+= 11-14
++ if is_touch:
++ 	Controls\:\n
+~ ["\t", [16, 0, 22], " to move"]
++ 		[action=look_left] drag to look around, pinch to zoom
+~ ["\t", [17, 0, 22]]
+~ ["\t", [19, 0, 41]]
+~ ["\t", [18, 0, 25], "to open the taskbar and use windows"]
++ 		[action=pause] to pause or respawn
++ else:
++ 	Controls\:\n
+~ ["\t", [16, 0, 85]]
+~ ["\t", [17, 0, 22]]
+~ ["\t", [18, 0, 57]]
+~ ["\t", [19, 0, 41]]
+~ ["\t", [20, 0, 28]]
+= 21-21

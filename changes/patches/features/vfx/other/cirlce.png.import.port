@@ -1,0 +1,10 @@
+# features/vfx/other/cirlce.png.import
+= 1-6
+~ ["path.etc2", [6, 9, 77], "etc2.ctex\""]
+= 7-7
+~ [[8, 0, 32], ", \"etc2_astc\"],"]
+= 9-14
+~ [[15, 0, 89], ", ", [15, 12, 79], "etc2.ctex\"]"]
+= 16-39
++ process/size_limit=2048
+= 41-42

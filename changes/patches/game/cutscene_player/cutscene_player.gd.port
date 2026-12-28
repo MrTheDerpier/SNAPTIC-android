@@ -1,0 +1,23 @@
+# game/cutscene_player/cutscene_player.gd
+= 1-35
++ ## Fills the sides on screens wider than the 16:9 videos.
++ var _surround: ColorRect
++ 
+= 36-49
++ 	if MobilePlatform.is_mobile():
++ 		_surround = ColorRect.new()
++ 		_surround.color = Color.BLACK
++ 		_surround.mouse_filter = Control.MOUSE_FILTER_IGNORE
++ 		add_child(_surround)
++ 		_surround.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++ 		move_child(_surround, 0)
+= 50-125
++ 	if _surround:
++ 		_surround.modulate.a = alpha
+= 126-139
++ 
++ 
++ ## True while a video covers the whole game, so touches anywhere may drive it.
++ func is_covering_screen() -> bool:
++ 	return _current != null and _current.in_front
+= 140-173
