@@ -3,7 +3,7 @@ extends RefCounted
 ## in the game's files, without ever making a player. There are only a few, because they are expensive.
 
 const PLAYER_SCENE: String = "res://actors/player/player.tscn"
-const PLACE: String = "./anon_rig/Anon/Skeleton3D/RagdollBoneSimulator"
+const PLACE: String = "anon_rig/Anon/Skeleton3D/RagdollBoneSimulator"
 ## Walls, floors and loose things. Its limbs also bump into each other, like the player's do. For that they
 ## have to be on a layer, so they get one that nothing else in the game looks at.
 const LAYER: int = 1 << 29
@@ -29,7 +29,8 @@ static func build(scene: PackedScene) -> RefCounted:
 	made.simulator = PhysicalBoneSimulator3D.new()
 	var found: Dictionary[String, Node] = {PLACE: made.simulator}
 	for i: int in state.get_node_count():
-		var path: String = str(state.get_node_path(i))
+		# In the finished app they don't start with "./", but in the project they do.
+		var path: String = str(state.get_node_path(i)).trim_prefix("./")
 		if path == PLACE:
 			# It is turned around, and the places of the bones only make sense together with that.
 			for p: int in state.get_node_property_count(i):

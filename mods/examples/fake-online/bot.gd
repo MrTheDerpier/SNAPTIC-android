@@ -69,6 +69,8 @@ var hearts: int = 0
 ## Until then it can be knocked over, but keeps its hearts.
 var mercy: float = 0.0
 var is_out: bool = false
+## Where it was when the deadly places were checked the last time.
+var checked_at: Vector3 = NOWHERE
 ## The waves of the boss that it has seen coming (1) or was hit by (2).
 var waves_met: Dictionary[int, int] = {}
 ## Less than 1 while it stands between the camera and a player who has to see something.
@@ -144,6 +146,7 @@ func appear(at: Vector3, with_effect: bool) -> void:
 	watching = NOWHERE
 	floor_at = at
 	_last_place = at
+	checked_at = NOWHERE
 	_tape = -1.0
 	_was_ragdoll = false
 	_fresh_puppet()

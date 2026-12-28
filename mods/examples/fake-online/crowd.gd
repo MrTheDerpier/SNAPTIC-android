@@ -74,6 +74,9 @@ var _tape_yaws: PackedFloat32Array
 var _tape_modes: PackedByteArray
 var _tape_floors: PackedByteArray
 var _query: PhysicsRayQueryParameters3D
+## Looks for the areas that kill the player.
+var _deadly: PhysicsRayQueryParameters3D
+var _harmless: Dictionary[RID, bool] = {}
 var _room: PhysicsShapeQueryParameters3D
 var _space: PhysicsDirectSpaceState3D
 var _camera: Camera3D
@@ -109,6 +112,11 @@ func _init() -> void:
 	marble.radius = Bot.BALL_RADIUS
 	_query = PhysicsRayQueryParameters3D.new()
 	_query.collision_mask = Bot.MASK
+	_deadly = PhysicsRayQueryParameters3D.new()
+	_deadly.collision_mask = Global.ACTION_COLLISION_LAYER
+	_deadly.collide_with_areas = true
+	_deadly.collide_with_bodies = false
+	_deadly.hit_from_inside = true
 	_room = PhysicsShapeQueryParameters3D.new()
 	var probe: = CapsuleShape3D.new()
 	probe.radius = 0.3
@@ -294,6 +302,11 @@ func _think(bot: Bot) -> void:
 			bot.floor_up = ground["normal"]
 		elif bot.state != Bot.Mode.COPY:
 			bot.floor_at = at + Vector3.DOWN * 100.0
+	var before: Vector3 = bot.checked_at if bot.checked_at.is_finite() and bot.checked_at.distance_to(at) < 25.0 else at
+	bot.checked_at = at
+	if is_deadly(before, at):
+		_die(bot)
+		return
 	if not bot.is_held:
 		_check_lost(bot, at, delta)
 	if bot.state != Bot.Mode.AWAY and bot.state != Bot.Mode.LEAVING:
@@ -336,6 +349,38 @@ func _check_lost(bot: Bot, at: Vector3, delta: float) -> void:
 		bring_back(bot)
 	elif bot.is_up() and bot.distance > 0.0 and not at.is_finite():
 		bot.vanish()
+
+
+## Whether there is something on the way that would kill the player.
+func is_deadly(from: Vector3, to: Vector3) -> bool:
+	_deadly.from = from
+	_deadly.to = to if from.distance_to(to) > 0.1 else to + Vector3.DOWN * 0.1
+	for attempt: int in 6:
+		_deadly.exclude = _harmless.keys()
+		var hit: Dictionary = _space.intersect_ray(_deadly)
+		if not hit:
+			return false
+		var zone: = hit["collider"] as HitboxArea3D
+		if zone and zone.actions.any(func(action: Action) -> bool: return action is InstakillAction):
+			if zone.enabled:
+				return true
+			# It may be switched on later.
+			return false
+		_harmless[hit["rid"]] = true
+	return false
+
+
+## Gone at once, like the player. A moment later it is back, somewhere near the player.
+func _die(bot: Bot) -> void:
+	if bot == _held:
+		let_go()
+	bot.count(&"died")
+	if bot.distance < 70.0 and order == &"":
+		if randf() < 0.5:
+			chatted.emit("", Color.WHITE, Words.pick(Words.DIED) % bot.title)
+		if bot.is_near:
+			wants_sound.emit(&"leave", -8.0, 0.8)
+	bot.vanish()
 
 
 func bring_back(bot: Bot) -> void:
@@ -547,10 +592,13 @@ func _fill_up(delta: float) -> void:
 		if bot.state != Bot.Mode.AWAY or bot.leaves_for_good or bot.is_out:
 			continue
 		var at: Vector3 = find_spot(7.0, 24.0)
+		if not at.is_finite():
+			# On a small platform there is nothing further away.
+			at = find_spot(2.0, 7.0)
 		if bot.kind == Kind.COPYCAT and tape_end > 90:
 			at = tape_place(maxf(tape_end - 1.0 - copy_delay(bot), 0.0))
 		_place_wait = 0.1 if fight.is_on else 0.25
-		if not at.is_finite():
+		if not at.is_finite() or is_deadly(at + Vector3.UP * 1.5, at):
 			return
 		bot.brain.start_over()
 		bot.think_in = 0.0
@@ -980,6 +1028,6 @@ func find_goal(bot: Bot, least: float, most: float) -> Vector3:
 		if score > best_score:
 			best_score = score
 			best = place
-	return best
+	return best if not best.is_finite() or not is_deadly(best + Vector3.UP * 1.5, best) else NOWHERE
 
 #endregion

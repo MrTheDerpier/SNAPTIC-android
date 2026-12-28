@@ -287,15 +287,9 @@ func _follow(delta: float) -> void:
 func _flop_about(delta: float) -> void:
 	busy -= delta
 	mood = &"wobbling"
-	if not goal.is_finite():
-		goal = crowd.find_goal(bot, 3.0, 9.0)
-	if goal.is_finite():
-		if bot.go_to(goal, 5.5):
-			goal = NOWHERE
-	if busy <= 0.0 and bot.state == Bot.Mode.WALK:
-		if not crowd.has_free_ragdoll(bot):
-			busy = 0.4
-			return
+	# This comes before walking: between small platforms every step is a jump, and it would never fall over.
+	# When it is in the air for too long it does so there.
+	if busy <= 0.0 and (bot.state == Bot.Mode.WALK or busy < -0.6) and crowd.has_free_ragdoll(bot):
 		busy = randf_range(0.4, 1.3)
 		goal = NOWHERE
 		var way: Vector3 = bot.want if bot.want.length() > 0.1 else Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
@@ -303,6 +297,11 @@ func _flop_about(delta: float) -> void:
 			way = (crowd.me - bot.global_position).normalized()
 		bot.hit(way * randf_range(3.0, 10.0) + Vector3.UP * randf_range(3.0, 11.0), randf_range(0.6, 2.4))
 		_speak(Words.CHAT[bot.kind], 0.2)
+		return
+	if not goal.is_finite():
+		goal = crowd.find_goal(bot, 3.0, 9.0)
+	if goal.is_finite() and bot.go_to(goal, 5.5):
+		goal = NOWHERE
 
 #endregion
 

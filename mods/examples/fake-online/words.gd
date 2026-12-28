@@ -50,6 +50,7 @@ const CAUGHT: Array[String] = ["ok ok you got me", "how are you so fast", "tag. 
 const CALLED: Array[String] = ["coming!!", "on my way", "omw", "wait up", "is there food", "ok"]
 const SCARED: Array[String] = ["AAAAAA", "RUN", "not cool", "I'm out", "NOPE NOPE NOPE", "mommy", "who said boo"]
 const JUMPED: Array[String] = ["hop", "jump!", "higher", "woo"]
+const DIED: Array[String] = ["%s died", "%s didn't make it", "%s should not have gone there", "%s respawned", "%s found out what that does"]
 const FELL: Array[String] = ["%s fell out of the world", "%s found the void", "%s forgot to jump", "%s took the fast way down"]
 const TURTLE: Array[String] = ["F", "rip", "lol", "that looked like it hurt", "press F", "it's fine I do that all the time"]
 const WAITING: Array[String] = ["are you afk?", "hello? is this thing on", "why are we standing", "good spot to stand actually", "is it lunch break"]

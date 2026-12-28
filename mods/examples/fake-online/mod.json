@@ -2,7 +2,7 @@
 	"api": 1,
 	"id": "fake-online",
 	"name": "Fake Online",
-	"version": "1.3",
+	"version": "1.4",
 	"author": "Claude",
 	"description": "Makes the level feel like a busy online server. Nobody in it is real! Some explore and jump around, some follow you, some can't stop falling over, and some run away from you. There are also copycats, pushers, speedrunners, marbles, and one that is always AFK. They are as grey as you are, but with the Anon Colors mod everybody gets their own color.\n\nTap somebody to poke them. Hold a finger on them to pick them up, and throw them. Jump on their heads, run into them, or open the Players window to call, scare, add and kick them.\n\nDo you have the mod Cursor Boss as well? Then they come along to the arena and fight the giant cursor with you.",
 	"options": [

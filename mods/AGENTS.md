@@ -154,6 +154,8 @@ fine. Levels have thousands of nodes, so don't do it every frame.
 - `WindowsScreen` survives a reload of the level.
 - `mirraxis` has no walls that Anon can cling to, only `test_room` does. It is also nearly white, so glowing
   (additive) effects are invisible there.
+- The finished app isn't exactly the project that `mod.py test` runs. For example, the paths of a `SceneState` start with
+  `./` in the project, but not in the app. If something works in the test and not on the phone, look for that first.
 - `Player.ragdoll()` also works during dialogue, whose state is called `Locked`. Check for that yourself.
 - With `player.health.killable` off, *Respawn* in the pause menu hides Anon and never brings them back, since it
   waits for a death. `handy-buttons` shows how to deal with that.
