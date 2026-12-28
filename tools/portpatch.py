@@ -59,11 +59,15 @@ def describe(old, new):
         nonlocal run
         if run and run[1] + 1 == i: run[1] = i
         else: flush(); run = [i, i]
-    # Lines worth searching for pieces of each new line.
-    shingles = {}
-    for i, l in enumerate(old):
-        for k in range(0, max(0, len(l) - 9)): shingles.setdefault(l[k:k+10], set()).add(i)
-    for tag, a, b, c, d in difflib.SequenceMatcher(None, old, new, False).get_opcodes():
+    steps = difflib.SequenceMatcher(None, old, new, False).get_opcodes()
+    # Lines worth searching for pieces of each new line. Only remembers what the new lines contain:
+    # levels are 20 MB of text, and an index of everything in them takes gigabytes.
+    shingles = {l[k:k+10]: set() for tag, _, _, c, d in steps if tag != 'equal' for l in new[c:d] if l not in where for k in range(0, max(0, len(l) - 9))}
+    if shingles:
+        for i, l in enumerate(old):
+            for k in range(0, max(0, len(l) - 9)):
+                if l[k:k+10] in shingles: shingles[l[k:k+10]].add(i)
+    for tag, a, b, c, d in steps:
         if tag == 'equal':
             for i in range(a, b): take(i)
             continue
@@ -83,9 +87,13 @@ def make(old, new, changes, bases):
     """bases: {new file: original it was derived from}, plus files to copy, generate or remove."""
     plan = json.loads(read(bases))
     index = {'copies': plan['copies'], 'remove': plan['remove'], 'patches': {}}
-    for sub in ('patches', 'files'): shutil.rmtree(os.path.join(changes, sub), ignore_errors=True)
+    try: ready = json.loads(read(changes, 'index.json'))['patches']
+    except OSError: ready = {}
+    shutil.rmtree(os.path.join(changes, 'files'), ignore_errors=True)
+    for path in set(ready) - set(plan['patches']): os.remove(os.path.join(changes, 'patches', path + '.port'))
     for path, base in sorted(plan['patches'].items()):
         a, b = read(old, base), read(new, path)
+        if ready.get(path) == {'from': base, 'before': sha(a), 'after': sha(b)}: index['patches'][path] = ready[path]; continue
         text = describe(a.decode(), b.decode())
         patch = f'# {path}\n{text}\n'
         assert rebuild(a.decode(), patch).encode() == b, path

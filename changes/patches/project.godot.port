@@ -1,12 +1,13 @@
 # project.godot
 = 1-12
 + config/name="SNAPTIC"
-+ config/version="1.14"
++ config/version="1.15"
 = 15-15
 ~ [[16, 0, 39], ", \"Forward Plus\")"]
 + config/quit_on_go_back=false
 = 17-37
 + TouchControls="*res://mobile/touch_controls.gd"
++ Mods="*res://mobile/mods/mods.gd"
 = 38-41
 + window/handheld/orientation=4
 + window/frame_pacing/android/enable_frame_pacing=false

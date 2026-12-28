@@ -42,9 +42,26 @@ The first time, it downloads about 350 MB of tools and asks you to agree to Goog
 ones. They all go into the `deps` folder, so nothing is installed on your computer. To clean up afterwards,
 delete `deps` and `work`.
 
+Delete only `deps` if you want to make mods, since `work` has the unpacked game to test them with.
+
 Keep `work.keystore`. Android only accepts an update signed with the same key, and otherwise you have to
-uninstall the app first, which deletes your save. To use a key of your own, set `KEYSTORE` and
+uninstall the app first, which deletes your settings and mods. To use a key of your own, set `KEYSTORE` and
 `KEYSTORE_PASS`.
+
+## Mods
+
+The title screen has a *Mods* page. Press *Install Mod*, pick a zip, and it's on. There you can also change a
+mod's options, switch it off or uninstall it.
+
+Three to start with are in [mods/examples](mods/examples): **Drag Anywhere** (throw Anon around from the
+start), **Moon Gravity**, and **Handy Buttons** (slow motion, last checkpoint, datamosh, can't die). Pack them
+with `python3 mods/mod.py pack mods/examples/moon-gravity`.
+
+To make your own, point a coding agent at [mods/AGENTS.md](mods/AGENTS.md) and say what you want, or read it
+yourself. A mod is a small Godot script with a `mod.json` and an icon.
+
+Mods are programs, and can do anything the game can. Only install ones from people you trust. If the game
+crashes with mods on, it starts without them the next time.
 
 ## Which files work
 

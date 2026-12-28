@@ -164,7 +164,6 @@ def main(exe, yes):
     godot.export(unsigned)
     key = sign(tools, unsigned, apk)
     os.remove(unsigned)
-    shutil.rmtree(game, ignore_errors=True)
     say(f'Done: {apk}')
     print(f'Copy it to your phone and open it there.\nKeep {key}. Android only installs an update over the old app if both were signed with the same key.')
 

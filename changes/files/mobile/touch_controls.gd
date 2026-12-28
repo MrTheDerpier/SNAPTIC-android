@@ -62,6 +62,7 @@ class Finger:
 var _fingers: Dictionary[int, Finger] = {}
 var _held: Dictionary[StringName, int] = {}
 var _overlay: TouchOverlay
+var _mod_icons: Dictionary[StringName, Texture2D] = {}
 var _last_tap_msec: int = -DOUBLE_TAP_MSEC
 var _last_tap_at: Vector2 = Vector2.INF
 var _pinch_distance: float = -1.0
@@ -108,6 +109,19 @@ func is_gameplay_on() -> bool:
 	if is_instance_valid(CutscenePlayer.instance) and CutscenePlayer.instance.is_covering_screen():
 		return false
 	return is_instance_valid(Global.get_player()) and not get_tree().paused
+
+
+func add_mod_button(action: StringName, icon: Texture2D) -> void :
+	_mod_icons[action] = icon
+	if _overlay:
+		_overlay.set_mod_buttons(_mod_icons)
+
+
+func remove_mod_button(action: StringName) -> void :
+	_mod_icons.erase(action)
+	_held.erase(action)
+	if _overlay:
+		_overlay.set_mod_buttons(_mod_icons)
 
 
 func release_everything() -> void :
@@ -619,6 +633,9 @@ func _on_back() -> void :
 		return
 	if is_instance_valid(SettingsMenu.instance) and SettingsMenu.instance.visible:
 		SettingsMenu.instance.closed.emit()
+		return
+	if is_instance_valid(ModsMenu.instance) and ModsMenu.instance.visible:
+		ModsMenu.instance.go_back()
 		return
 	_tick_action(&"pause")
 

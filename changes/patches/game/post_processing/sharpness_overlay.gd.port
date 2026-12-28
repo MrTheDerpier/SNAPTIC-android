@@ -22,6 +22,8 @@
 + const HALF_PASS_UPSCALE: float = 3.5
 + const HALF_PASS_SCALE: int = 2
 + 
++ signal half_view_changed(view: SubViewport)
++ 
 + var _half_view: SubViewport
 + var _half_rect: ColorRect
 ~ ["var _upscale", [17, 4, 29]]
@@ -31,8 +33,13 @@
 + ## into a smaller picture and scale that up instead. Returns the scale the sharpening runs at.
 ~ ["func _pick_pass(", [37, 5, 26], ", upscale: float) -> float:"]
 + 	var half: bool = upscale >= HALF_PASS_UPSCALE
++ 	# A new view for every size. Resizing the one in use once left a phone showing garbage in it.
++ 	if _half_view and half and _half_view.size != source_size * HALF_PASS_SCALE:
++ 		_half_view.queue_free()
++ 		_half_view = null
 + 	if half and not _half_view:
 + 		_half_view = SubViewport.new()
++ 		_half_view.size = source_size * HALF_PASS_SCALE
 + 		_half_view.disable_3d = true
 + 		_half_view.gui_disable_input = true
 + 		_half_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -42,10 +49,10 @@
 + 		add_child(_half_view)
 + 		_upscale_material = ShaderMaterial.new()
 + 		_upscale_material.shader = UPSCALE_SHADER
++ 		half_view_changed.emit(_half_view)
 + 	if _half_view:
 + 		_half_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if half else SubViewport.UPDATE_DISABLED
 + 	if half:
-+ 		_half_view.size = source_size * HALF_PASS_SCALE
 + 		_half_rect.size = _half_view.size
 ~ ["\t\t_upscale", [45, 2, 34], "picture\", _half_view.get_texture())"]
 + 	material = _upscale_material if half else _material

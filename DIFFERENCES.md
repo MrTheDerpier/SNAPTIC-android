@@ -23,6 +23,12 @@ fps**, and graphics memory from **515 MB to 283 MB**. Other phones will give oth
 | Text in windows you aren't using | sharp | a bit coarser, until you use them |
 | Frame rate limit | none | 60 to begin with |
 
+## Mods
+
+The PC demo has no mods. The port adds a *Mods* page to the title screen, a loader (`mobile/mods/`), and room
+for mods' buttons in the touch controls. Without mods, nothing about the game changes. See
+[mods/AGENTS.md](mods/AGENTS.md).
+
 ## Shaders
 
 - **Sharpening** (`mobile/sharpness_mobile.gdshader`). The original works out 36 Gaussian sums and reads

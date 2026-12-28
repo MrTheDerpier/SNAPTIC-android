@@ -464,7 +464,7 @@
   "game/post_processing/sharpness_overlay.gd": {
    "from": "game/post_processing/sharpness_overlay.gd",
    "before": "cac25db4f65d4be9f7e398308245f2ad58054eeba09f6d180c92bad9cc3244ac",
-   "after": "fb300a6f94e35025470fed124942b016dc05a14957259cec0756e1b8e93627bc"
+   "after": "7d6c490acba5857b3003d54d34e248ec00f32c5916d1c1632c69ffb2d9dfef84"
   },
   "game/post_processing/theora_mosh/mosh_error.glsl": {
    "from": "game/post_processing/theora_mosh/mosh_unpack.glsl",
@@ -634,7 +634,7 @@
   "project.godot": {
    "from": "project.godot",
    "before": "61ec3f397ec854406cdfbda40172041b870545f23ada0d1d7ae3cc0384e11f7c",
-   "after": "06a5549c488ca5b3b50aaec38a148f62cbfc57fca919f72c1040f861e5242ffa"
+   "after": "4207cdcfd71340bd42f8172a061a4bd371812acbbc2433a34151930b9240fa3b"
   },
   "shaders/drop_shadow/drop_shadow_decal.gdshader": {
    "from": "shaders/drop_shadow/drop_shadow_decal.gdshader",
@@ -644,7 +644,12 @@
   "ui/menu_screen/menu_screen_ui.gd": {
    "from": "ui/menu_screen/menu_screen_ui.gd",
    "before": "5df67e64f26d8cfa6f86f1d702c05a1982f2e3a348fac980819a12f7cabdd685",
-   "after": "f695237683b1fa00aaee63f9cd5baeb4c10c057e8e6ee563f3d8f9cf6cb1e19a"
+   "after": "f2a50db246675a056523385c70a2d089b06e08946ae4e825bbb6035be8aa6727"
+  },
+  "ui/menu_screen/menu_screen_ui.tscn": {
+   "from": "ui/menu_screen/menu_screen_ui.tscn",
+   "before": "b97d9a10f0cffc544eb3979cc6c5bb39f3613c3b9ac6af4fea82abe7109080a8",
+   "after": "9798278219d2b73ed579b069925245214f3d487484deab11c3c4386fa91caf67"
   },
   "ui/windows_screen/taskbar_icon.gd": {
    "from": "ui/windows_screen/taskbar_icon.gd",

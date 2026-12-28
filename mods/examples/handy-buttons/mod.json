@@ -1,0 +1,16 @@
+{
+	"api": 1,
+	"id": "handy-buttons",
+	"name": "Handy Buttons",
+	"version": "1.0",
+	"author": "MrTheDerpier",
+	"description": "Adds buttons for slow motion, going back to the last checkpoint, and datamoshing whenever you like.",
+	"website": "https://github.com/MrTheDerpier/SNAPTIC-android",
+	"options": [
+		{"key": "slow", "type": "toggle", "label": "Slow motion button", "default": true},
+		{"key": "speed", "type": "slider", "label": "Slow motion speed", "min": 0.1, "max": 0.9, "step": 0.05, "default": 0.4},
+		{"key": "checkpoint", "type": "toggle", "label": "Checkpoint button", "default": true},
+		{"key": "mosh", "type": "toggle", "label": "Datamosh button", "default": true, "help": "Needs Datamoshing to be on in the display options."},
+		{"key": "god", "type": "toggle", "label": "Can't die", "default": false, "help": "If you fall out of the level, use the checkpoint button."}
+	]
+}

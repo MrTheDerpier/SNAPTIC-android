@@ -104,8 +104,10 @@ func _ready() -> void :
 		"lens": _secrets, 
 		"ui": _ui, 
 	}
-	if sharpness is SharpnessOverlay and sharpness.get_half_view():
-		_measured["sharpen"] = sharpness.get_half_view()
+	if sharpness is SharpnessOverlay:
+		sharpness.half_view_changed.connect(_on_half_view_changed)
+		if sharpness.get_half_view():
+			_measured["sharpen"] = sharpness.get_half_view()
 	Settings.changed.connect(_apply)
 	_apply()
 	_update_views()
@@ -129,6 +131,13 @@ func _apply() -> void :
 			probe.queue_free()
 		_probes.clear()
 		_measure(false)
+
+
+## The old view is about to be freed, so the meter must not look at it any more.
+func _on_half_view_changed(view: SubViewport) -> void :
+	_measured["sharpen"] = view
+	if _meter_layer:
+		RenderingServer.viewport_set_measure_render_time(view.get_viewport_rid(), true)
 
 
 ## The sharpness pass repaints every pixel of the world view, so drawing the view first is wasted.

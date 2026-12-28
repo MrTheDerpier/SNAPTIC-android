@@ -1,7 +1,12 @@
 # ui/menu_screen/menu_screen_ui.gd
-= 1-12
+= 1-9
++ var mods_menu: ModsMenu
+= 10-12
 + 	if MobilePlatform.is_mobile():
 + 		_setup_touch()
++ 	mods_menu = ModsMenu.new()
++ 	add_child(mods_menu)
+~ ["\tmods_menu", [13, 22, 48], "mods_pressed)"]
 = 13-15
 + 
 + 
@@ -36,4 +41,15 @@
 + 			link.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 + 			link.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 + 			link.custom_minimum_size = Vector2(160.0, 48.0)
-= 16-73
+= 16-68
+~ ["func _on_mod", [59, 15, 36]]
+= 60-60
+~ ["\tmods_menu", [61, 22, 43]]
++ 
++ 
+~ ["func _on_close_mod", [59, 15, 36]]
+= 65-65
+~ ["\tmods_menu", [66, 22, 44]]
++ 
++ 
+= 69-73

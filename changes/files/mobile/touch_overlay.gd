@@ -30,6 +30,9 @@ class Pad:
 	var reach: float
 	var shown: float = 0.0
 	var wanted: bool = true
+	## Drawn on top. Only the buttons of mods have one, the others have it in their picture.
+	var icon: Texture2D
+	var is_mod: bool = false
 
 	func _init(p_action: StringName, p_icon: String, p_corner: Vector2, p_offset: Vector2, p_radius: float) -> void :
 		action = p_action
@@ -80,6 +83,21 @@ func _ready() -> void :
 	resized.connect(_layout)
 	Settings.changed.connect(_layout)
 	_layout()
+
+
+## A row of small buttons in the top left corner.
+func set_mod_buttons(icons: Dictionary[StringName, Texture2D]) -> void :
+	_pads = _pads.filter(func(pad: Pad) -> bool: return not pad.is_mod)
+	for action: StringName in icons:
+		var pad: = Pad.new(action, "knob", Vector2.ZERO, Vector2(100 + 140 * _mod_count(), 150), 56.0)
+		pad.is_mod = true
+		pad.icon = icons[action]
+		_pads.append(pad)
+	_layout()
+
+
+func _mod_count() -> int:
+	return _pads.reduce(func(sum: int, pad: Pad) -> int: return sum + int(pad.is_mod), 0)
 
 
 func button_at(at: Vector2) -> StringName:
@@ -170,7 +188,7 @@ func _is_pressed(action: StringName) -> bool:
 			return Cursor.is_pointer_mode()
 		&"dev_activate_noclip":
 			return _flying
-	return TouchControls.is_held(action)
+	return TouchControls.is_held(action) or Mods.is_button(action, &"lit")
 
 
 func _sprite_of(pad: Pad, pressed: bool) -> Texture2D:
@@ -200,7 +218,7 @@ func _is_wanted(action: StringName) -> bool:
 		&"dev_activate_noclip":
 			# There has to be a way back down after the tools are switched off.
 			return Settings.developer_tools or _flying
-	return true
+	return not String(action).begins_with("mod_") or Mods.is_button(action, &"shown")
 
 
 func _draw() -> void :
@@ -225,6 +243,8 @@ func _draw() -> void :
 			continue
 		_draw_sprite(_sprite_of(pad, _is_pressed(pad.action)), pad.center, 
 			pad.reach * lerpf(0.7, 1.0, pad.shown), opacity * pad.shown)
+		if pad.icon:
+			_draw_sprite(pad.icon, pad.center, pad.reach * lerpf(0.7, 1.0, pad.shown) * 0.56, opacity * pad.shown)
 
 
 ## Lands on whole pixels, or the sprites' own pixels would come out uneven.

@@ -27,6 +27,19 @@ with tempfile.TemporaryDirectory() as t:
 for folder, _, names in os.walk(os.path.join(HERE, 'changes')):
     for n in names: assert b'\r\n' not in open(os.path.join(folder, n), 'rb').read(), n
 
+print('mods')
+sys.path.insert(0, os.path.join(HERE, 'mods'))
+import mod
+with tempfile.TemporaryDirectory() as t:
+    for name in os.listdir(os.path.join(HERE, 'mods', 'examples')):
+        info, files, bad, advice = mod.check(os.path.join(HERE, 'mods', 'examples', name))
+        assert not bad and not advice and info['id'] == name, (name, bad, advice)
+        mod.write_zip(files, os.path.join(t, 'a.zip')); assert mod.check(os.path.join(t, 'a.zip'))[1] == files
+    os.chdir(t); mod.new('fresh'); assert not mod.check('fresh')[2]
+    put(t, 'fresh/main.gd', 'extends Node\nfunc _mod_enable():\n\toption("nope")\nfunc _playerready(p):\n\tpass\n')
+    assert len(mod.check('fresh')[2]) == 4, mod.check('fresh')[2]
+    os.chdir(HERE)
+
 print('tools')
 tools = deps.Tools(yes=True)
 print(json.dumps(vars(tools), indent=1))
