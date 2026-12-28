@@ -19,8 +19,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - name: Get Godot
         run: |
@@ -30,7 +30,7 @@ jobs:
           for f in "Godot_v4.7.2-stable_${{ matrix.file }}" Godot_v4.7.2-stable_export_templates.tpz; do
             curl -fsSL --retry 3 -O "$url/$f"
             grep " $f\$" SHA512-SUMS.txt | (sha512sum -c - || shasum -a 512 -c -)
-            unzip -qo "$f"
+            unzip -qo "$f" || 7z x -y "$f" > /dev/null
           done
       - name: Try everything but the game
         run: |
