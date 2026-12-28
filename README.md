@@ -62,7 +62,7 @@ Get these as zips from the [releases](https://github.com/MrTheDerpier/SNAPTIC-an
 | **LAN Cable** | A grappling hook made of an ethernet cable |
 | **Solid Doodle** | Draw platforms, trampolines and rocket roads with your finger |
 | **Cursor Boss** | Fight a giant mouse cursor in its own arena |
-| **Fake Online** | Fake players that run around, follow you, flee, ragdoll and chat |
+| **Fake Online** | Fake players that run around, follow you, flee, ragdoll, chat and help fight the Cursor Boss |
 | **Ragdoll Control** | Go limp whenever you like, with 23 settings |
 | **Handy Buttons** | Slow motion, last checkpoint, datamosh, can't die |
 | **Moon Gravity** | Jump higher and fall slower |

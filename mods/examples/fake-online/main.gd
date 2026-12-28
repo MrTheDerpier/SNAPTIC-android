@@ -13,6 +13,8 @@ const SOUNDS: Array[StringName] = [&"join", &"leave", &"pop", &"bonk", &"boing"]
 const TALKS: Dictionary[String, float] = {"Quiet": 0.0, "Now and then": 0.45, "Chatty": 1.0, "Never stops": 2.6}
 ## Longer than a tap, and still for that long: then a finger picks somebody up.
 const GRAB_MSEC: int = 220
+## How much of the boss they take, compared to normal.
+const HELP: Dictionary[String, float] = {"A little": 0.5, "Normal": 1.0, "A lot": 2.0}
 const TAP_MSEC: int = 250
 const STILL: float = 26.0
 const QUIET_BEFORE: float = 1.0
@@ -87,6 +89,10 @@ func _player_ready(_player: Player) -> void:
 	_crowd.can_be_pushed = option("push")
 	_crowd.is_bouncy = option("bounce")
 	_crowd.chattiness = TALKS.get(option("talk"), 1.0)
+	if option("boss_help"):
+		_crowd.fight.finder = _find_boss
+		_crowd.fight.hearts = (option("boss_hearts") as String).to_int()
+		_crowd.fight.strength = HELP.get(option("boss_strength"), 1.0)
 	_crowd.changed.connect(func() -> void: _is_list_old = true)
 	_crowd.wants_sound.connect(_play)
 	_level.add_child(_crowd)
@@ -122,6 +128,12 @@ func _drop_crowd() -> void:
 	_crowd = null
 	if is_instance_valid(_hud):
 		_hud.follow(null)
+
+
+## The giant cursor of the mod Cursor Boss, while there is a fight. Older versions of it can't be helped.
+func _find_boss() -> Node3D:
+	var other: Mod = Mods.get_mod("cursor-boss")
+	return other.call(&"get_boss") as Node3D if other and other.has_method(&"get_boss") else null
 
 
 func _is_quiet() -> bool:

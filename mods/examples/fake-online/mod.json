@@ -2,9 +2,9 @@
 	"api": 1,
 	"id": "fake-online",
 	"name": "Fake Online",
-	"version": "1.2",
+	"version": "1.3",
 	"author": "Claude",
-	"description": "Makes the level feel like a busy online server. Nobody in it is real! Some explore and jump around, some follow you, some can't stop falling over, and some run away from you. There are also copycats, pushers, speedrunners, marbles, and one that is always AFK. They are as grey as you are, but with the Anon Colors mod everybody gets their own color.\n\nTap somebody to poke them. Hold a finger on them to pick them up, and throw them. Jump on their heads, run into them, or open the Players window to call, scare, add and kick them.",
+	"description": "Makes the level feel like a busy online server. Nobody in it is real! Some explore and jump around, some follow you, some can't stop falling over, and some run away from you. There are also copycats, pushers, speedrunners, marbles, and one that is always AFK. They are as grey as you are, but with the Anon Colors mod everybody gets their own color.\n\nTap somebody to poke them. Hold a finger on them to pick them up, and throw them. Jump on their heads, run into them, or open the Players window to call, scare, add and kick them.\n\nDo you have the mod Cursor Boss as well? Then they come along to the arena and fight the giant cursor with you.",
 	"options": [
 		{"key": "count", "type": "slider", "label": "Players online", "min": 1, "max": 24, "step": 1, "default": 8, "help": "Fewer is faster. You can add and remove some while playing too."},
 		{"key": "mix", "type": "choice", "label": "Who is online", "choices": ["A bit of everything", "Fan club", "Chickens", "Ragdolls", "Explorers", "Marbles"], "default": "A bit of everything"},
@@ -15,6 +15,9 @@
 		{"key": "grab", "type": "toggle", "label": "Tap and hold", "default": true, "help": "Tap somebody to poke them, hold to pick them up. Off: touching them only turns the camera."},
 		{"key": "bounce", "type": "toggle", "label": "Bounce off heads", "default": true},
 		{"key": "push", "type": "toggle", "label": "They can push you", "default": true, "help": "Only a little, and never over an edge."},
+		{"key": "boss_help", "type": "toggle", "label": "Help fight the cursor boss", "default": true, "help": "Needs the mod Cursor Boss, version 1.2 or newer. They jump into the giant cursor and take a bit of its health. The big hits are yours."},
+		{"key": "boss_strength", "type": "choice", "label": "How much they help", "choices": ["A little", "Normal", "A lot"], "default": "Normal", "help": "How much of the cursor's health they take. It doesn't matter how many are online."},
+		{"key": "boss_hearts", "type": "choice", "label": "Their hearts in that fight", "choices": ["3", "5", "8", "Endless"], "default": "5", "help": "How many hits they can take. Whoever has none left is out, and comes back when the fight is over."},
 		{"key": "sounds", "type": "toggle", "label": "Sounds", "default": true}
 	]
 }

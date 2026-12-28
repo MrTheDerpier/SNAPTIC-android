@@ -59,6 +59,20 @@ var bump_wait: float = 0.0
 ## Jumps in a row that ended somewhere else than planned. After two it tries something else for a while.
 var misses: int = 0
 var leaves_for_good: bool = false
+## Seconds left in which it is throwing itself at the boss, until it can do that again, and until an attack
+## of the boss can get it again.
+var strike_left: float = 0.0
+var strike_wait: float = 0.0
+var hurt_wait: float = 0.0
+## Hits of the boss that it can still take. Without any it is out, and only comes back after the fight.
+var hearts: int = 0
+## Until then it can be knocked over, but keeps its hearts.
+var mercy: float = 0.0
+var is_out: bool = false
+## The waves of the boss that it has seen coming (1) or was hit by (2).
+var waves_met: Dictionary[int, int] = {}
+## Less than 1 while it stands between the camera and a player who has to see something.
+var veil: float = 1.0
 ## Its brain.gd.
 var brain: RefCounted
 
@@ -122,6 +136,7 @@ func appear(at: Vector3, with_effect: bool) -> void:
 	global_position = at
 	velocity = Vector3.ZERO
 	want = Vector3.ZERO
+	strike_left = 0.0
 	stuck = 0.0
 	misses = 0
 	_aim = NOWHERE
@@ -190,7 +205,14 @@ func _fresh_puppet() -> void:
 ## The dither fade, and the shadow goes along with it.
 func _fade(amount: float) -> void:
 	shown = amount
-	puppet.fade(amount)
+	puppet.fade(amount * veil)
+
+
+func set_veil(amount: float) -> void:
+	if absf(amount - veil) < 0.02 and (amount < 1.0 or veil == 1.0):
+		return
+	veil = amount
+	puppet.fade(shown * veil)
 
 
 func _set_body(shape: Shape3D) -> void:
@@ -207,6 +229,10 @@ func _set_body(shape: Shape3D) -> void:
 func step(delta: float, turns: int) -> void:
 	_time += delta
 	bump_wait = maxf(bump_wait - delta, 0.0)
+	strike_left = maxf(strike_left - delta, 0.0)
+	strike_wait = maxf(strike_wait - delta, 0.0)
+	hurt_wait = maxf(hurt_wait - delta, 0.0)
+	mercy = maxf(mercy - delta, 0.0)
 	if misses > 0:
 		_no_leaps -= delta
 		if _no_leaps <= 0.0:
@@ -287,6 +313,10 @@ func _fly(delta: float, turns: int) -> void:
 	if not _is_aimed:
 		var flat: = Vector3(velocity.x, 0.0, velocity.z).move_toward(want * pace, 14.0 * delta)
 		velocity = Vector3(flat.x, velocity.y, flat.z)
+	elif strike_left > 0.0:
+		# Steers after it a little, like anybody would.
+		var there: Vector3 = (crowd.fight.get_target(get_middle()) - get_middle()) * 3.0
+		velocity = Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3(there.x, 0.0, there.z).limit_length(14.0), 26.0 * delta) + Vector3.UP * velocity.y
 	_move(turns)
 	if is_on_floor() and velocity.y < 1.0:
 		_land()
@@ -305,6 +335,7 @@ func _land() -> void:
 	state = Mode.WALK
 	var hard: float = _air
 	_air = 0.0
+	strike_left = 0.0
 	_is_aimed = false
 	if _aim.is_finite():
 		misses = misses + 1 if global_position.distance_to(_aim) > 1.6 else 0
@@ -359,6 +390,41 @@ func leap_to(place: Vector3) -> bool:
 			return true
 		speed_up += 2.2
 	return false
+
+
+## Throws itself at something that moves at [param moving]. False if that is out of reach.
+func strike_at(place: Vector3, moving: Vector3, as_ragdoll: bool = false) -> bool:
+	if state != Mode.WALK and not is_ball_on_floor():
+		return false
+	var from: Vector3 = get_middle()
+	if not crowd.is_clear(from, place):
+		return false
+	var offset: Vector3 = place - from
+	# Gets there on the way up, or at the highest point.
+	var time: float = clampf(maxf(Vector2(offset.x, offset.z).length() / 11.0, sqrt(2.0 * (maxf(offset.y, 0.0) + 0.3) / GRAVITY)), 0.35, 1.0)
+	offset += (moving * time).limit_length(4.0)
+	var throw: Vector3 = offset / time + Vector3.UP * GRAVITY * time * 0.5
+	if throw.y > 17.0 or Vector2(throw.x, throw.z).length() > 17.0:
+		return false
+	if state == Mode.BALL:
+		velocity = throw
+	elif not as_ragdoll or not hit(throw, 0.6):
+		toss(throw)
+		facing = _yaw_of(throw)
+	strike_left = time + 0.5
+	return true
+
+
+## Flies off like that, but stays in one piece.
+func toss(push: Vector3) -> void:
+	if not is_up():
+		return
+	state = Mode.AIR
+	velocity = push
+	_air = 0.0
+	_is_aimed = true
+	_aim = NOWHERE
+	_wall_hops = 0
 
 
 func _turn(delta: float) -> void:
@@ -529,6 +595,7 @@ func _flop(delta: float) -> void:
 
 ## Is back on its feet at once, where it lies, and lands there. The player does the same.
 func _get_up(place: Vector3) -> void:
+	strike_left = 0.0
 	var ahead: Vector3 = ragdoll.torso.global_basis.y
 	if Vector2(ahead.x, ahead.z).length() > 0.2:
 		facing = _yaw_of(ahead)
@@ -583,6 +650,8 @@ func let_go() -> void:
 	is_held = false
 	_flop_age = 0.0
 	_flop_left = 1.4
+	if crowd.fight.is_on and velocity.length() > 6.0:
+		strike_left = 1.5
 
 #endregion
 

@@ -6,6 +6,7 @@ const Bot = preload("bot.gd")
 const Brain = preload("brain.gd")
 const Floppy = preload("floppy.gd")
 const Words = preload("words.gd")
+const Fight = preload("fight.gd")
 const Kind = Words.Kind
 
 ## Something for the chat. [param speaker] can be empty.
@@ -43,6 +44,8 @@ var max_ragdolls: int = 8
 ## Everybody in the grey of the player, or everybody different.
 var is_colorful: bool = false
 var chattiness: float = 1.0
+## What they do about the boss of the mod Cursor Boss.
+var fight: Fight = Fight.new(self)
 
 var bots: Array[Bot] = []
 ## The feet of the player.
@@ -181,6 +184,8 @@ func _physics_process(delta: float) -> void:
 	if order_left <= 0.0 and order != &"":
 		_end_order()
 	_hold_on(delta)
+	if is_open:
+		fight.step(delta)
 	var rested: int = Time.get_ticks_usec()
 	cost[&"rest"] += rested - began
 
@@ -227,6 +232,7 @@ func _process(delta: float) -> void:
 			continue
 		bot.animate(delta)
 		# Nobody wants to see one from the inside.
+		_keep_view_free(bot, delta)
 		bot.puppet.visible = not is_instance_valid(_camera) or _camera.global_position.distance_squared_to(bot.get_middle()) > 1.2
 		if not bot.is_seen or bot.distance > 45.0:
 			continue
@@ -245,6 +251,25 @@ func _process(delta: float) -> void:
 			break
 	many.visible_instance_count = shown
 	cost[&"animate"] += Time.get_ticks_usec() - began
+
+
+## During a fight, whoever gets between the camera and the player is hardly there.
+func _keep_view_free(bot: Bot, delta: float) -> void:
+	var wanted_veil: float = 1.0
+	if fight.is_on and is_instance_valid(_camera) and bot.distance < 14.0:
+		var eye: Vector3 = _camera.global_position
+		var at: Vector3 = bot.get_middle()
+		var near: Vector3 = Geometry3D.get_closest_point_to_segment(at, eye, me + Vector3.UP * 0.9)
+		wanted_veil = clampf(remap(at.distance_to(near), 0.9, 2.0, 0.15, 1.0), 0.15, 1.0)
+	if bot.veil != wanted_veil:
+		bot.set_veil(move_toward(bot.veil, wanted_veil, delta * 5.0))
+
+
+## The flat direction from what the camera looks at to the camera.
+func get_way_to_camera() -> Vector3:
+	var way: Vector3 = _camera.global_basis.z if is_instance_valid(_camera) else Vector3.BACK
+	way.y = 0.0
+	return way.normalized() if way.length() > 0.05 else Vector3.BACK
 
 
 func _think(bot: Bot) -> void:
@@ -344,7 +369,7 @@ func _watch_player(player: Player, delta: float) -> void:
 	var state: State = player.movement_state_machine.current_state
 	var state_name: StringName = state.name if state else &""
 	if state_name == &"Respawning" and _my_state != &"Respawning":
-		_answer(Words.TURTLE, 2)
+		answer(Words.TURTLE, 2)
 	_my_state = state_name
 	if tape_end > 0 and before.distance_to(me) > WARP:
 		# The others come along later, one by one.
@@ -368,9 +393,9 @@ func _watch_player(player: Player, delta: float) -> void:
 	elif not am_on_floor:
 		_was_in_air = true
 	_still = _still + delta if my_velocity.length() < 0.5 else 0.0
-	if _still > 25.0:
+	if _still > 25.0 and not fight.is_on:
 		_still = -40.0
-		_answer(Words.WAITING, 1)
+		answer(Words.WAITING, 1)
 
 
 func is_player_free() -> bool:
@@ -389,7 +414,7 @@ func _touch_player(player: Player) -> void:
 		var flat: = Vector3(offset.x, 0.0, offset.z)
 		if flat.length() > 1.0:
 			continue
-		if bot.is_up() and is_bouncy and _stomp_wait <= 0.0 and _my_state in AIR_STATES and my_velocity.y < -5.0\
+		if bot.is_up() and is_bouncy and not fight.is_on and _stomp_wait <= 0.0 and _my_state in AIR_STATES and my_velocity.y < -5.0\
 		and me.y > bot.global_position.y + 1.0 and me.y < bot.global_position.y + 2.2 and flat.length() < 0.75:
 			_stomp_wait = 0.4
 			bot.bump_wait = 1.2
@@ -444,7 +469,7 @@ func _touch_player(player: Player) -> void:
 ## A small shove, and never over an edge.
 func push_player(way: Vector3) -> void:
 	var player: Player = Global.get_player()
-	if not is_instance_valid(player) or not can_be_pushed or not am_on_floor or not _my_state in FREE_STATES:
+	if not is_instance_valid(player) or not can_be_pushed or fight.is_on or not am_on_floor or not _my_state in FREE_STATES:
 		return
 	for far: float in [1.5, 3.0, 4.5]:
 		var from: Vector3 = me + way * far + Vector3.UP * 0.8
@@ -519,12 +544,12 @@ func _fill_up(delta: float) -> void:
 	if _place_wait > 0.0 or not is_player_free():
 		return
 	for bot: Bot in bots:
-		if bot.state != Bot.Mode.AWAY or bot.leaves_for_good:
+		if bot.state != Bot.Mode.AWAY or bot.leaves_for_good or bot.is_out:
 			continue
 		var at: Vector3 = find_spot(7.0, 24.0)
 		if bot.kind == Kind.COPYCAT and tape_end > 90:
 			at = tape_place(maxf(tape_end - 1.0 - copy_delay(bot), 0.0))
-		_place_wait = 0.25
+		_place_wait = 0.1 if fight.is_on else 0.25
 		if not at.is_finite():
 			return
 		bot.brain.start_over()
@@ -563,6 +588,7 @@ func add_bot(kind: int) -> Bot:
 	_colors += 1
 	bot.color = Words.COLORS[_colors * 5 % Words.COLORS.size()]
 	bot.brain = Brain.new(bot, self)
+	bot.hearts = fight.hearts
 	add_child(bot)
 	if is_colorful:
 		bot.puppet.paint(bot.color, bot.color if randf() < 0.6 else Words.COLORS.pick_random())
@@ -621,9 +647,9 @@ func give_order(what: StringName) -> void:
 	order_left = {&"call": 9.0, &"scare": 5.0}.get(what, 1.0)
 	match what:
 		&"call":
-			_answer(Words.CALLED, 3)
+			answer(Words.CALLED, 3)
 		&"scare":
-			_answer(Words.SCARED, 4)
+			answer(Words.SCARED, 4)
 	for bot: Bot in bots:
 		bot.think_in = randf() * 0.2
 
@@ -635,13 +661,13 @@ func _end_order() -> void:
 
 
 func drop_everybody() -> void:
-	_answer(Words.FLUNG, 3)
+	answer(Words.FLUNG, 3)
 	for bot: Bot in _by_distance():
 		bot.hit(Vector3(randf_range(-6.0, 6.0), randf_range(6.0, 13.0), randf_range(-6.0, 6.0)), 1.5)
 
 
 func jump_everybody() -> void:
-	_answer(Words.JUMPED, 2)
+	answer(Words.JUMPED, 2)
 	for bot: Bot in bots:
 		if bot.state == Bot.Mode.WALK:
 			bot.hop(randf_range(12.0, 15.0))
@@ -820,7 +846,7 @@ func say(bot: Bot, text: String, chat: float = 1.0) -> void:
 
 
 ## A few of them say something, one after the other.
-func _answer(lines: Array, most: int) -> void:
+func answer(lines: Array, most: int) -> void:
 	if chattiness <= 0.0 or not is_open:
 		return
 	var speakers: Array[Bot] = bots.filter(func(bot: Bot) -> bool: return bot.is_here() and bot.distance < 40.0)
@@ -831,6 +857,11 @@ func _answer(lines: Array, most: int) -> void:
 	for i: int in mini(most, mini(speakers.size(), left.size())):
 		_later.append([wait, speakers[i], left[i]])
 		wait += randf_range(0.25, 0.9)
+
+
+## Whatever somebody was about to say doesn't fit any more.
+func forget_answers() -> void:
+	_later.assign(_later.filter(func(entry: Array) -> bool: return (entry[2] as String).is_empty()))
 
 
 func _chat(delta: float) -> void:
@@ -855,6 +886,9 @@ func _chat(delta: float) -> void:
 	if near.is_empty():
 		return
 	near.shuffle()
+	if fight.is_on:
+		say(near[0], Words.pick(Words.FIGHTING[near[0].kind]))
+		return
 	if near.size() > 1 and randf() < 0.3:
 		var talk: Array = Words.TALKS.pick_random()
 		say(near[0], talk[0])

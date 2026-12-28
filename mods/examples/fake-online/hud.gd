@@ -11,8 +11,14 @@ const CHAT_LINES: int = 6
 const CHAT_SECONDS: float = 9.0
 const MAX_NAMES: int = 10
 const MAX_BUBBLES: int = 4
+## During a fight there is more to see than names.
+const FIGHT_NAMES: int = 6
+const FIGHT_BUBBLES: int = 2
 const NAME_REACH: float = 30.0
 const BUBBLE_REACH: float = 28.0
+
+## A heart in pixels: x, y and width of every row.
+const HEART: Array[Vector3i] = [Vector3i(1, 0, 2), Vector3i(4, 0, 2), Vector3i(0, 1, 7), Vector3i(0, 2, 7), Vector3i(1, 3, 5), Vector3i(2, 4, 3), Vector3i(3, 5, 1)]
 
 class Line:
 	var speaker: String
@@ -94,8 +100,10 @@ func _draw_players(unit: float) -> void:
 	var one: Vector2 = here * Cursor.position_from(camera.get_viewport(), Vector2.ONE * 100.0)
 	var grow: Vector2 = (one - zero) / 100.0
 	var seen: Array[Bot] = _crowd.bots.filter(func(bot: Bot) -> bool:
-		return bot.is_here() and not bot.is_hidden and bot.is_seen and bot.distance < NAME_REACH and bot.state != Bot.Mode.ARRIVING)
+		return bot.is_here() and not bot.is_hidden and bot.is_seen and bot.veil > 0.8 and bot.distance < NAME_REACH and bot.state != Bot.Mode.ARRIVING)
 	seen.sort_custom(func(a: Bot, b: Bot) -> bool: return a.distance > b.distance)
+	var is_fight: bool = _crowd.fight.is_on
+	var most_bubbles: int = FIGHT_BUBBLES if is_fight else MAX_BUBBLES
 	var first_name: int = maxi(seen.size() - MAX_NAMES, 0)
 	var taken: Array[Rect2] = []
 	var bubbles: Array[Array] = []
@@ -110,7 +118,10 @@ func _draw_players(unit: float) -> void:
 		if not Rect2(Vector2.ZERO, size).has_point(at):
 			continue
 		var font_size: int = int(lerpf(17.0, 27.0, near) * unit)
-		if show_names:
+		if is_fight and _crowd.fight.hearts > 0 and i >= seen.size() - FIGHT_NAMES:
+			_draw_hearts(at, bot.hearts, _crowd.fight.hearts, lerpf(1.6, 2.6, near) * unit)
+			at.y -= 24.0 * unit
+		if show_names and (not is_fight or taken.size() < FIGHT_NAMES):
 			var tag: String = bot.get_tag()
 			var wide: float = _bold.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			var box: = Rect2(at.x - wide * 0.5, at.y - font_size, wide, font_size * 1.2)
@@ -119,7 +130,7 @@ func _draw_players(unit: float) -> void:
 				var fade: float = clampf((NAME_REACH - bot.distance) / 6.0, 0.0, 1.0)
 				_write(_bold, at, tag, font_size, bot.color.lerp(Color.WHITE, 0.35), fade, unit)
 			at.y -= font_size * 1.25
-		if show_bubbles and bot.bubble_left > 0.0 and bot.distance < BUBBLE_REACH and bubbles.size() < MAX_BUBBLES:
+		if show_bubbles and bot.bubble_left > 0.0 and bot.distance < BUBBLE_REACH and bubbles.size() < most_bubbles:
 			var letters: int = int(lerpf(21.0, 28.0, near) * unit)
 			var place: Rect2 = _place_bubble(at, bot.bubble, letters, unit)
 			# On top of the ones that are there already.
@@ -130,6 +141,17 @@ func _draw_players(unit: float) -> void:
 	bubbles.reverse()
 	for entry: Array in bubbles:
 		_draw_bubble(entry[0], entry[1], entry[2], entry[3], unit)
+
+
+## In a row, with the middle of its bottom at [param at].
+func _draw_hearts(at: Vector2, left: int, most: int, pixel: float) -> void:
+	pixel = maxf(roundf(pixel), 1.0)
+	var from: = Vector2(at.x - (most * 8.0 - 1.0) * 0.5 * pixel, at.y - 6.0 * pixel).round()
+	draw_rect(Rect2(from - Vector2.ONE * pixel * 2.0, Vector2(most * 8.0 + 3.0, 10.0) * pixel), Color(0.04, 0.03, 0.12, 0.55))
+	for i: int in most:
+		var color: Color = Color("ff4a68") if i < left else Color(0.45, 0.43, 0.58)
+		for row: Vector3i in HEART:
+			draw_rect(Rect2(from + Vector2(i * 8 + row.x, row.y) * pixel, Vector2(row.z, 1) * pixel), color)
 
 
 func _write(font: Font, at: Vector2, text: String, font_size: int, color: Color, fade: float, unit: float) -> void:

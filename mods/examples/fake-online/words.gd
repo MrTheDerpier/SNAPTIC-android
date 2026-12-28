@@ -57,6 +57,26 @@ const BACK: Array[String] = ["I'm back", "ok back", "what did I miss"]
 const FINISHED: Array[String] = ["%s!! new record", "%s. I can do better", "%s, that's a world record I think", "%s gg"]
 const PUFFED: Array[String] = ["*huff puff*", "need... a break", "can't... run..."]
 
+## The fight against the giant cursor.
+const FIGHT_START: Array[String] = ["is that a CURSOR", "it's so big", "everybody get it!!", "we can take it", "who is moving the mouse", "for the desktop!!", "ok team. plan? no plan? ok"]
+const FIGHT_STUCK: Array[String] = ["it's stuck!! your turn", "NOW! run into it", "bop it bop it bop it", "go go go!!", "quick, before it gets loose"]
+const STRIKING: Array[String] = ["take that", "yeet", "bonk!!", "I got this", "for lasagna!!", "flying kick! (no kick)", "right click THIS", "watch me"]
+const FIGHT_OUCH: Array[String] = ["ow", "I got clicked", "worth it", "it has a hitbox??", "I'm ok!!", "not the face", "lag!!", "who double clicks a person"]
+const OUT: Array[String] = ["%s is out", "%s was deleted (for now)", "%s ran out of hearts", "%s has stopped working", "%s was moved to the bin"]
+const FIGHT_WON: Array[String] = ["WE DID IT", "gg!!", "uninstalled!!", "you were amazing", "I helped!! a bit", "best team ever", "can we do that again"]
+const FIGHT_LOST: Array[String] = ["aww", "so close", "rematch?", "it's ok we get it next time", "good try!!", "that cursor cheats"]
+const FIGHTING: Array[Array] = [
+	["go around it", "jump the waves!", "I found its elbow", "it's just a big arrow"], 
+	["you got this!!", "I'm helping you", "hit it like before, that was cool", "best team"], 
+	["I hit it with my whole body", "my legs left without me", "again!!", "wheee- ow"], 
+	["NOPE", "I'm helping from over here", "AAAA it looked at me", "is it gone yet", "tell me when it's over"], 
+	["I'm doing what you're doing", "same", "Ctrl+C that hit"], 
+	["I am a cannonball", "rolling in", "bonk", "strike!!"], 
+	["excuse me, big arrow", "beep beep", "MOVE, cursor", "this is my desktop"], 
+	["zzz", "(eating)", "what's that noise", "brb"], 
+	["boss any%", "this is a good split", "one more lap", "don't distract me"], 
+]
+
 ## Two of them talking: the second one answers.
 const TALKS: Array[Array] = [
 	["does anybody know how to jump", "yes"], 

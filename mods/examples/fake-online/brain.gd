@@ -36,6 +36,8 @@ var _rest: float = 0.0
 var _speech: float = 0.0
 var _nearest: float = INF
 var _behind: float = 0.0
+## Seconds until a chicken is brave enough to hit the boss.
+var _dare: float = randf_range(5.0, 10.0)
 
 
 func _init(for_bot: Bot, of_crowd: Node3D) -> void:
@@ -66,13 +68,25 @@ func think(delta: float) -> void:
 		clock += delta
 	if bot.kind == Kind.COPYCAT:
 		return
+	if bot.is_out:
+		_stand()
+		return
 	if bot.state == Bot.Mode.BALL:
-		_be_ball(delta)
+		if crowd.fight.is_on and crowd.order == &"":
+			_fight_as_ball(delta)
+		else:
+			_be_ball(delta)
 		return
 	bot.check_stuck(delta)
 	if not bot.is_up():
 		return
 	if crowd.order != &"" and _obey(delta):
+		return
+	if crowd.fight.is_on:
+		_fight(delta)
+		return
+	if crowd.fight.cheer_left > 0.0:
+		_celebrate(delta)
 		return
 	match bot.kind:
 		Kind.EXPLORER:
@@ -331,12 +345,12 @@ func _be_chicken(delta: float) -> void:
 			bot.hop(7.0)
 
 
-func _run_away(speed: float) -> void:
+func _run_away(speed: float, from: Vector3 = crowd.me) -> void:
 	bot.watching = NOWHERE
 	bot.pace = speed
 	if bot.state != Bot.Mode.WALK:
 		return
-	var offset: Vector3 = _flat(bot.global_position - crowd.me)
+	var offset: Vector3 = _flat(bot.global_position - from)
 	var away: Vector3 = offset.normalized() if offset.length() > 0.1 else Vector3(sin(_slot), 0.0, cos(_slot))
 	if _heading.dot(away) < 0.25:
 		_heading = away.rotated(Vector3.UP, randf_range(-0.5, 0.5))
@@ -352,7 +366,7 @@ func _run_away(speed: float) -> void:
 		# With its back to the wall, the only way out is over the player's head.
 		_cornered = 0.0
 		for far: float in [6.0, 4.5, 8.0]:
-			var over: Vector3 = crowd.me - away * far + Vector3.UP * 2.5
+			var over: Vector3 = from - away * far + Vector3.UP * 2.5
 			var ground: Dictionary = crowd.ray(over, over + Vector3.DOWN * 5.0)
 			if ground and bot.leap_to(ground["position"]):
 				_heading = -away
@@ -468,6 +482,118 @@ func _speedrun(delta: float) -> void:
 	elif _next < 0.0 and bot.want.length() > 0.5:
 		_next = randf_range(0.5, 1.4)
 		bot.hop(9.0)
+
+#endregion
+
+
+#region Fighting the boss
+
+func _fight(delta: float) -> void:
+	mood = &"fighting"
+	_dare -= delta
+	match bot.kind:
+		Kind.AFK:
+			_be_away(delta)
+		Kind.CHICKEN:
+			_fight_as_chicken(delta)
+		Kind.PUSHER:
+			# Starts from far away, and doesn't stop.
+			_go_for_it(delta, 14.0, 4.5, 8.0)
+		Kind.RUNNER:
+			# Laps around it, with a jump into it now and then.
+			_slot += delta * 1.1
+			_go_for_it(delta, 16.0, 8.5, 6.5)
+		Kind.FLOPPY:
+			_go_for_it(delta, 9.0, 7.0, 4.5, true)
+		Kind.FAN:
+			_go_for_it(delta, 11.5, 7.0, 4.5)
+		_:
+			_go_for_it(delta, 11.0, 7.5, 5.0)
+
+
+## Waits in a ring of [param room] around the boss, and jumps into it from up to [param reach] away.
+func _go_for_it(delta: float, speed: float, reach: float, room: float, as_ragdoll: bool = false) -> void:
+	var fight: RefCounted = crowd.fight
+	var at: Vector3 = bot.global_position
+	var target: Vector3 = fight.get_target(bot.get_middle())
+	var far: float = _flat(target - at).length()
+	bot.watching = fight.ground
+	if bot.state != Bot.Mode.WALK:
+		return
+	if bot.strike_wait <= 0.0 and fight.is_open(target):
+		if far < reach and fight.may_strike() and bot.strike_at(target, fight.speed, as_ragdoll):
+			fight.note_strike(bot)
+			_dare = randf_range(7.0, 14.0)
+			return
+		if reach < room and far >= reach:
+			bot.go_to(fight.ground, speed, 1.0)
+			return
+	var from_me: Vector3 = _flat(at - crowd.me)
+	if from_me.length() < 2.5 and absf(at.y - crowd.me.y) < 2.0:
+		bot.pace = speed
+		bot.head_for(from_me if from_me.length() > 0.2 else Vector3(sin(_slot), 0.0, cos(_slot)))
+		return
+	var place: Vector3 = fight.get_ring_place(_slot, room + 2.0 * absf(sin(_slot * 5.0)))
+	if not bot.go_to(place, speed, 1.4):
+		return
+	busy -= delta
+	if busy <= 0.0:
+		# Can't wait, or can't reach it.
+		busy = randf_range(0.6, 2.2)
+		bot.hop(randf_range(6.0, 10.0) if fight.is_stuck else randf_range(7.0, 13.0))
+
+
+## Mostly somewhere else. But every now and then it is brave for a moment.
+func _fight_as_chicken(delta: float) -> void:
+	var fight: RefCounted = crowd.fight
+	if _dare <= 0.0:
+		_go_for_it(delta, 11.8, 7.0, 5.0)
+		if _dare < -8.0:
+			_dare = randf_range(5.0, 10.0)
+		return
+	var far: float = _flat(bot.global_position - fight.ground).length()
+	bot.watching = fight.ground
+	if far < 11.0:
+		mood = &"fleeing"
+		_run_away(11.8, fight.ground)
+		_speak(Words.FIGHTING[bot.kind], 0.03)
+	elif bot.distance < 3.0:
+		_run_away(9.0)
+	else:
+		_stand()
+		busy -= delta
+		if busy <= 0.0:
+			busy = randf_range(1.0, 2.5)
+			bot.hop(7.0)
+
+
+func _fight_as_ball(_delta: float) -> void:
+	mood = &"fighting"
+	var fight: RefCounted = crowd.fight
+	var target: Vector3 = fight.get_target(bot.get_middle())
+	var is_ready: bool = bot.strike_wait <= 0.0 and fight.is_open(target)
+	var far: float = _flat(target - bot.global_position).length()
+	if is_ready and far < 6.0 and fight.may_strike() and bot.strike_at(target, fight.speed):
+		fight.note_strike(bot)
+		return
+	bot.pace = 15.0
+	var place: Vector3 = fight.ground if is_ready else fight.get_ring_place(_slot, 6.0)
+	var way: Vector3 = _flat(place - bot.global_position)
+	var from_me: Vector3 = _flat(bot.global_position - crowd.me)
+	if from_me.length() < 2.5:
+		way = from_me
+	bot.want = way.normalized() if way.length() > 1.5 else Vector3.ZERO
+
+
+## They won, so nobody can stand still for a moment.
+func _celebrate(delta: float) -> void:
+	mood = &"celebrating"
+	_stand()
+	bot.watching = crowd.me
+	busy -= delta
+	if busy <= 0.0 and bot.kind != Kind.AFK:
+		busy = randf_range(0.1, 0.6)
+		bot.hop(randf_range(7.0, 12.0))
 
 #endregion
 
