@@ -1,0 +1,19 @@
+{
+	"api": 1,
+	"id": "not-responding",
+	"name": "Not Responding",
+	"version": "1.0",
+	"author": "Claude",
+	"description": "Anon.exe has stopped working, and it leaves a trail. Tap the error button and error windows pop up under your feet wherever there is no floor: run across the sky on them, and jump to climb. Land on an OK button to get launched, or ground pound as a marble to smash through. The other buttons tilt the trail up or down, and close everything.",
+	"options": [
+		{"key": "style", "type": "choice", "label": "Look", "choices": ["Snaptic", "Classic", "Blue screen"], "default": "Snaptic"},
+		{"key": "message", "type": "text", "label": "Your own error", "default": "", "help": "Shown on every third window. Leave it empty for the normal ones."},
+		{"key": "size", "type": "slider", "label": "Window size", "min": 0.6, "max": 1.8, "step": 0.1, "default": 1},
+		{"key": "limit", "type": "slider", "label": "Most windows at once", "min": 10, "max": 80, "step": 5, "default": 40, "help": "After that, the oldest one closes."},
+		{"key": "launch", "type": "slider", "label": "OK button launch", "min": 0, "max": 2, "step": 0.1, "default": 1, "help": "How hard an OK button throws you up when you land on it. 0 turns it off."},
+		{"key": "hold", "type": "toggle", "label": "Hold the button", "default": false, "help": "On: errors only appear while you hold the button. Off: tap to start, tap to stop."},
+		{"key": "tilt_button", "type": "toggle", "label": "Tilt button", "default": true, "help": "Switches the trail between flat, uphill and downhill."},
+		{"key": "close_button", "type": "toggle", "label": "Close everything button", "default": true},
+		{"key": "volume", "type": "slider", "label": "Error sounds", "min": 0, "max": 1, "step": 0.05, "default": 0.6}
+	]
+}

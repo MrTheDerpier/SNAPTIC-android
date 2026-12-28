@@ -109,7 +109,7 @@ func _player_ready(player: Player) -> void:
 | `texture("a.png")`, `sound("a.ogg")`, `model("a.glb")`, `resource("a.tscn")` | Load files of the mod. `model()` gives a `Node3D` |
 | `file("a.txt")` | The path of any file in the mod, for `FileAccess` |
 | `toast("text")` | A short message on screen |
-| `save_value("key", value)`, `load_value("key", default)` | Remembered until the mod is uninstalled |
+| `save_value("key", value)`, `load_value("key", default)` | Remembered until the mod is uninstalled. Give a default that isn't null |
 | `is_mod_on("id")` | Whether another mod runs |
 | `info`, `folder` | The contents of `mod.json`, and where the mod is |
 
@@ -137,6 +137,24 @@ questions. All its classes can be used by name. Good places to start:
 `_level_started()` gets the level itself: `level.find_children("*", "MagnetArea3D", true, false)` once is
 fine. Levels have thousands of nodes, so don't do it every frame.
 
+**Good to know:**
+
+- The root of `mirraxis` is a plain `Node`, not a `Node3D`. The small levels hide that mistake.
+- `mirraxis` starts with an intro of about 40 seconds, and `test_room` with a video. A `toast()` from
+  `_player_ready()` is never seen there. Wait until `CutscenePlayer.instance` is null or not `is_covering_screen()`.
+- `Player` itself never moves. Its position is `player.get_current_body().global_position`.
+- To throw the player up, set `velocity` and, on foot, go to the state `Aerial` with
+  `{&"min_gravity_duration": 99.0}`. Otherwise the game cuts the jump short.
+- What the player touches can be freed at any time, also by other mods. A freed object can't be passed to a
+  typed argument or looped over as a typed variable: take a `Variant` and ask `is_instance_valid()`.
+- The left half of the screen is the movement stick. Buttons of mods are on that side too, so make them
+  tap on and tap off instead of holding.
+- `_input()` of a mod gets fingers before the game does. `get_viewport().set_input_as_handled()` keeps them from it.
+- `WindowsScreen` survives a reload of the level.
+- In `gym`, the picture doesn't come from `Global.get_camera_holder().camera`. Ask the viewport for its camera.
+- Pictures drawn with a `SubViewport` don't work in `test`, which has no graphics. Skip them if
+  `DisplayServer.get_name() == "headless"`. `test --window` has graphics.
+
 The code uses static types everywhere, tabs, and Godot 4.7. Nodes you add to `level` disappear with it.
 
 ## Examples
@@ -144,6 +162,14 @@ The code uses static types everywhere, tabs, and Godot 4.7. Nodes you add to `le
 - [drag-anywhere](examples/drag-anywhere): the shortest useful mod
 - [moon-gravity](examples/moon-gravity): options, and changing shared resources safely
 - [handy-buttons](examples/handy-buttons): touch buttons, slow motion, teleporting, datamosh
+- [anon-colors](examples/anon-colors): a window on the game's desktop, and private copies of shared materials
+- [not-responding](examples/not-responding): making solid things in the level, launching the player
+- [lan-cable](examples/lan-cable): taps on the world, forces on the player in all three modes, a cable
+- [solid-doodle](examples/solid-doodle): taking over fingers, a toolbar, building meshes and collision
+- [cursor-boss](examples/cursor-boss): an enemy, a place of its own, a health bar, music
+
+Some of these use members that start with `_`, because there is no public way. That works, but can break with
+an update of the port.
 
 ## When it goes wrong on the phone
 

@@ -1,0 +1,21 @@
+{
+	"api": 1,
+	"id": "lan-cable",
+	"name": "LAN Cable",
+	"version": "1.0",
+	"author": "Claude",
+	"description": "Swing through the level on an ethernet cable. Tap a wall or ceiling to plug in there, or let the plug button find a good spot. Steer with the stick to swing higher, keep a finger still on the screen (or hold the plug button) to reel yourself in, and jump to let go and fly. Works as a marble and as a ragdoll too. Plug into a loose box or ball to take it for a walk.",
+	"options": [
+		{"key": "color", "type": "choice", "label": "Cable", "choices": ["Blue", "Yellow", "Pink", "Green", "Grey", "RGB"], "default": "Blue"},
+		{"key": "range", "type": "slider", "label": "Cable length", "min": 20, "max": 100, "step": 5, "default": 50, "help": "In meters. Go much further than this and the connection is lost."},
+		{"key": "swing", "type": "slider", "label": "Swing power", "min": 0, "max": 2, "step": 0.1, "default": 1, "help": "How much the stick speeds up your swing. 0 is a plain rope."},
+		{"key": "reel", "type": "slider", "label": "Reel speed", "min": 0.4, "max": 2, "step": 0.1, "default": 1},
+		{"key": "fling", "type": "slider", "label": "Fling power", "min": 0, "max": 2, "step": 0.1, "default": 1, "help": "The extra push when you jump off the cable."},
+		{"key": "wifi", "type": "choice", "label": "Wi-Fi", "choices": ["Never", "Once per jump", "Always"], "default": "Once per jump", "help": "When there is nothing in reach to plug in to, a flying router shows up in the sky. Always means that you never have to come down."},
+		{"key": "lift", "type": "toggle", "label": "Lift off the floor", "default": true, "help": "The cable pulls itself short enough to swing freely. Off: you decide by reeling in."},
+		{"key": "tap", "type": "toggle", "label": "Tap to plug in", "default": true, "help": "Off: only the plug button does something, and touching the screen only turns the camera."},
+		{"key": "marker", "type": "toggle", "label": "Show the button's target", "default": true, "help": "A small socket in the world where the plug button would plug in."},
+		{"key": "status", "type": "toggle", "label": "Connection status", "default": true, "help": "Speed, cable length, and how many sockets you used without touching the floor."},
+		{"key": "volume", "type": "slider", "label": "Cable sounds", "min": 0, "max": 1, "step": 0.05, "default": 0.6}
+	]
+}

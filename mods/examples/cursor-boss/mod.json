@@ -1,0 +1,17 @@
+{
+	"api": 1,
+	"id": "cursor-boss",
+	"name": "Cursor Boss",
+	"version": "1.1",
+	"author": "Claude",
+	"description": "A boss fight against a giant mouse cursor. Tap the arrow button to go to its arena: it clicks, drags selection boxes, grabs you and pastes files on your head. Dodge until it gets stuck and shows the hourglass, then run into it. Afterwards you are back where you were, and if you win, it becomes your pet.",
+	"options": [
+		{"key": "place", "type": "choice", "label": "Where to fight", "choices": ["Arena", "Right here"], "default": "Arena", "help": "The arena is far away from the level. Right here is wherever you are standing."},
+		{"key": "skill", "type": "choice", "label": "Mouse speed", "choices": ["Slow", "Normal", "Gamer"], "default": "Normal", "help": "How fast the cursor attacks."},
+		{"key": "health", "type": "slider", "label": "Cursor health", "min": 3, "max": 9, "step": 1, "default": 5, "help": "How often you have to bop it. It learns new tricks as it loses health."},
+		{"key": "lives", "type": "choice", "label": "Your hearts", "choices": ["3", "5", "Endless"], "default": "5", "help": "With endless hearts you can't lose. Best times are kept for each mouse speed."},
+		{"key": "surprise", "type": "toggle", "label": "Shows up by itself", "default": false, "help": "Once in every level, after a while, whether you are ready or not. It takes you along to the arena too."},
+		{"key": "music", "type": "toggle", "label": "Boss music", "default": true, "help": "Plays instead of the level's music during the fight."},
+		{"key": "pet", "type": "toggle", "label": "Pet cursor", "default": true, "help": "After you win once, a small cursor follows you around."}
+	]
+}

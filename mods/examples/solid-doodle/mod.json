@@ -1,0 +1,18 @@
+{
+	"api": 1,
+	"id": "solid-doodle",
+	"name": "Solid Doodle",
+	"version": "1.1",
+	"author": "Claude",
+	"description": "Draw on the screen with your finger, and the drawing becomes real. Press the pencil button, pick a pen and draw stairs, ramps, bridges, trampolines and loops. Then run over them.\n\nCrayon is solid, rubber bounces, the rocket pen shoots you along the way you drew, and bricks fall down. Tap for a single step. Pick the cursor to move the camera with one finger, or use two fingers while a pen is picked.",
+	"options": [
+		{"key": "time", "type": "choice", "label": "Time while drawing", "choices": ["Stop", "Slow", "Normal"], "default": "Slow", "help": "Normal is for drawing a road under your feet while you run."},
+		{"key": "ink", "type": "slider", "label": "Ink", "min": 20, "max": 200, "step": 5, "default": 70, "help": "Metres you can draw before the pens have to refill."},
+		{"key": "endless", "type": "toggle", "label": "Endless ink", "default": false},
+		{"key": "dries", "type": "choice", "label": "Lines disappear after", "choices": ["10 seconds", "30 seconds", "2 minutes", "Never"], "default": "30 seconds", "help": "Very old lines always make room for new ones, so the game stays fast."},
+		{"key": "width", "type": "slider", "label": "Line width", "min": 1, "max": 5, "step": 0.1, "default": 2.6},
+		{"key": "bounce", "type": "slider", "label": "Rubber bounce", "min": 0.5, "max": 2, "step": 0.05, "default": 1},
+		{"key": "rocket", "type": "slider", "label": "Rocket speed", "min": 12, "max": 60, "step": 1, "default": 30},
+		{"key": "sounds", "type": "toggle", "label": "Drawing sounds", "default": true}
+	]
+}

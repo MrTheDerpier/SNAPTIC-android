@@ -53,9 +53,21 @@ uninstall the app first, which deletes your settings and mods. To use a key of y
 The title screen has a *Mods* page. Press *Install Mod*, pick a zip, and it's on. There you can also change a
 mod's options, switch it off or uninstall it.
 
-Three to start with are in [mods/examples](mods/examples): **Drag Anywhere** (throw Anon around from the
-start), **Moon Gravity**, and **Handy Buttons** (slow motion, last checkpoint, datamosh, can't die). Pack them
-with `python3 mods/mod.py pack mods/examples/moon-gravity`.
+Get these as zips from the [releases](https://github.com/MrTheDerpier/SNAPTIC-android/releases). Don't unzip them:
+
+| | |
+|---|---|
+| **Anon Colors** | A window to change the color of Anon, with glow and rainbow |
+| **Not Responding** | Run through the sky on error messages |
+| **LAN Cable** | A grappling hook made of an ethernet cable |
+| **Solid Doodle** | Draw platforms, trampolines and rocket roads with your finger |
+| **Cursor Boss** | Fight a giant mouse cursor in its own arena |
+| **Handy Buttons** | Slow motion, last checkpoint, datamosh, can't die |
+| **Moon Gravity** | Jump higher and fall slower |
+| **Drag Anywhere** | Throw Anon around from the start |
+
+They need version 1.15 of the port. Their code is in [mods/examples](mods/examples). `python3 mods/mod.py pack` and
+the folder makes a zip of it.
 
 To make your own, point a coding agent at [mods/AGENTS.md](mods/AGENTS.md) and say what you want, or read it
 yourself. A mod is a small Godot script with a `mod.json` and an icon.

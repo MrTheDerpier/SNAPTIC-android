@@ -1,0 +1,13 @@
+{
+	"api": 1,
+	"id": "anon-colors",
+	"name": "Anon Colors",
+	"version": "1.0",
+	"author": "Claude",
+	"description": "Paint Anon! A window with a color picker opens when you start a level. Give the body and the head their own color, make them glow, or go full rainbow. The drop button brings the window back.",
+	"options": [
+		{"key": "open", "type": "choice", "label": "Open the window", "choices": ["When a level starts", "After restarts too", "Only with the button"], "default": "When a level starts", "help": "Respawning at a checkpoint never opens it."},
+		{"key": "rainbow", "type": "slider", "label": "Rainbow speed", "min": 0.25, "max": 3, "step": 0.25, "default": 1, "help": "1 goes through all colors in 8 seconds."},
+		{"key": "trail", "type": "toggle", "label": "Color the afterimages", "default": true, "help": "The copies Anon leaves behind on fast moves."}
+	]
+}
