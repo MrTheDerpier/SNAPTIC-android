@@ -1,7 +1,8 @@
 # TheoraMosh for Android
 
 The game's datamosh effect lives in a Windows library, `theora_mosh.dll`. Android can't load that, so
-this is a rewrite with the same behaviour. `../build.py` builds it for you.
+this is a rewrite with the same behaviour. `prebuilt/` has it ready to use. To compile it yourself, run
+`python3 build.py NDK_FOLDER`.
 
 - `src/mosh_codec.*`: the codec, without Godot
 - `src/theora_mosh.*`: the part Godot talks to

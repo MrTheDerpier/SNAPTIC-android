@@ -1,6 +1,7 @@
 # Everything made from the game stays on your computer.
 /work/
 /out/
+/deps/
 /theora_mosh/godot-cpp/
 /theora_mosh/thirdparty/libogg/
 /theora_mosh/thirdparty/libtheora/
@@ -16,3 +17,4 @@
 *.png
 __pycache__/
 !/docs/*.png
+!/theora_mosh/prebuilt/*.so

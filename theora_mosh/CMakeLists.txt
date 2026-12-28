@@ -6,6 +6,8 @@ option(MOSH_TEST "Build the native codec test" OFF)
 option(MOSH_SANITIZE "ASAN and UBSAN" OFF)
 
 set(CMAKE_CXX_STANDARD 17)
+# Error messages name their source file. Without this they would contain the folder of whoever built it.
+add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_C_VISIBILITY_PRESET hidden)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)

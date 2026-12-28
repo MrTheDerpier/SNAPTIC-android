@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Builds the Android app from your own copy of the game, on Windows, macOS or Linux. See README.md.
+"""Turns your own copy of the SNAPTIC Demo into an Android app: unpacks the game, applies the changes and
+builds the APK. Downloads every program it needs into deps/. See README.md.
 
-Usage: python3 build.py PROJECT_FOLDER
+Usage: build [--yes] [SNAPTIC.EXE]
+
+Without a file it looks for the game in your Steam library. --yes agrees to Google's terms for the
+Android tools without asking.
 """
-import glob, os, re, shutil, subprocess, sys
+import glob, hashlib, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tools'))
-WORK, OUT, MOSH = (os.path.join(HERE, n) for n in ('work', 'out', 'theora_mosh'))
+import deps, portpatch
+from deps import EXE, MAC, WINDOWS, stop
+
+WORK, OUT = (os.path.join(HERE, n) for n in ('work', 'out'))
 LOGS = os.path.join(WORK, 'logs')
-WINDOWS, MAC = os.name == 'nt', sys.platform == 'darwin'
-HOME = os.path.expanduser('~')
-EXE = '.exe' if WINDOWS else ''
+STEAM_ID, KNOWN = '5273300', 'ee854e2eac29f38979b457a5bb7a61fb86f7922b0ba2aa7c8c9b3373f739aa63'
 MOSH_LIB = 'game/post_processing/theora_mosh/bin/libtheora_mosh.android.template_release.arm64.so'
 
 def say(text): print(f'\n== {text}', flush=True)
-def stop(text): sys.exit(f'STOP: {text}')
 def tail(path):
     with open(path, encoding='utf-8', errors='replace') as f: return ''.join(f.readlines()[-15:])
 def run(name, *command, env=None, check=True):
@@ -26,69 +30,54 @@ def run(name, *command, env=None, check=True):
     except subprocess.TimeoutExpired: print(tail(path)); stop(f'that step hung for two hours, the whole log is in {path}')
     if check and code: print(tail(path)); stop(f'that step failed, the whole log is in {path}')
     return path
-def newest(pattern):
-    number = lambda p: [int(n) for n in re.findall(r'\d+', os.path.basename(p))]
-    return max(glob.glob(pattern), key=number, default=None)
 
-class Tools:
-    """Finds everything that has to be installed, and says what is missing."""
-    def __init__(self):
-        if sys.version_info < (3, 8): stop('this needs Python 3.8 or newer')
-        env = os.environ.get
-        self.godot = shutil.which(env('GODOT') or 'godot') or stop('Godot was not found. Set GODOT to the program')
-        found = subprocess.run([self.godot, '--version'], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout.split()
-        if not found or not found[-1].startswith('4.7.2.stable') or '.mono.' in found[-1]:
-            stop(f'this needs the normal Godot 4.7.2, not {found[-1] if found else "this one"}. Set GODOT to the program'
-                + (' whose name ends in _console.exe' if WINDOWS else ''))
-        data = env('APPDATA') if WINDOWS else os.path.join(HOME, 'Library/Application Support') if MAC else env('XDG_DATA_HOME') or os.path.join(HOME, '.local/share')
-        folder = env('GODOT_TEMPLATES') or os.path.join(data, 'godot' if not (WINDOWS or MAC) else 'Godot', 'export_templates', '4.7.2.stable')
-        self.template = os.path.join(folder, 'android_release.apk')
-        if not os.path.isfile(self.template): stop(f"Godot's 4.7.2 export templates are missing from {folder}")
+def find_game():
+    """Looks through all Steam libraries."""
+    home = os.path.expanduser('~')
+    places = [os.path.join(home, p) for p in ('.local/share/Steam', '.steam/steam', '.var/app/com.valvesoftware.Steam/.local/share/Steam', 'snap/steam/common/.local/share/Steam', 'Library/Application Support/Steam')]
+    if WINDOWS:
+        import winreg
+        for root, key, value in ((winreg.HKEY_CURRENT_USER, r'Software\Valve\Steam', 'SteamPath'), (winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WOW6432Node\Valve\Steam', 'InstallPath')):
+            try:
+                with winreg.OpenKey(root, key) as k: places.append(winreg.QueryValueEx(k, value)[0])
+            except OSError: pass
+    for steam in list(places):
+        try:
+            with open(os.path.join(steam, 'steamapps', 'libraryfolders.vdf'), encoding='utf-8', errors='replace') as f:
+                places += [p.replace('\\\\', '\\') for p in re.findall(r'"path"\s+"([^"]+)"', f.read())]
+        except OSError: pass
+    for library in places:
+        try:
+            with open(os.path.join(library, 'steamapps', f'appmanifest_{STEAM_ID}.acf'), encoding='utf-8', errors='replace') as f: folder = re.search(r'"installdir"\s+"([^"]+)"', f.read())
+        except OSError: continue
+        found = folder and glob.glob(os.path.join(glob.escape(os.path.join(library, 'steamapps', 'common', folder.group(1))), '[sS][nN][aA][pP][tT][iI][cC]*.exe'))
+        if found: return found[0]
+    stop('the game was not found. Install the free SNAPTIC Demo from Steam (steam://install/' + STEAM_ID + '), or add the path of\nyour snaptic.exe: ' + ('build.bat C:\\path\\to\\snaptic.exe' if WINDOWS else './build.sh /path/to/snaptic.exe'))
 
-        sdk = os.path.join(env('LOCALAPPDATA') or HOME, 'Android', 'Sdk') if WINDOWS else os.path.join(HOME, 'Library/Android/sdk' if MAC else 'Android/Sdk')
-        self.sdk = os.path.abspath(env('ANDROID_HOME') or env('ANDROID_SDK_ROOT') or sdk)
-        build_tools = newest(os.path.join(self.sdk, 'build-tools', '[0-9]*'))
-        if not build_tools: stop(f'Android build-tools are missing from {self.sdk}. Set ANDROID_HOME if the SDK is elsewhere')
-        self.apksigner = os.path.join(build_tools, 'lib', 'apksigner.jar')
-        self.zipalign = os.path.join(build_tools, 'zipalign' + EXE)
-        self.ndk = env('ANDROID_NDK_HOME') or newest(os.path.join(self.sdk, 'ndk', '[0-9]*'))
-        if not self.ndk or not os.path.isfile(self.toolchain()): stop(f'the Android NDK is missing from {self.sdk}')
-
-        # The SDK has its own CMake, with Ninja next to it.
-        bundled = os.path.join(newest(os.path.join(self.sdk, 'cmake', '[0-9]*')) or 'none', 'bin')
-        self.cmake = shutil.which('cmake') or shutil.which('cmake', path=bundled) or stop('CMake is missing. Install it, or the one in the Android SDK')
-        ninja = shutil.which('ninja') or shutil.which('ninja', path=bundled)
-        make = newest(os.path.join(self.ndk, 'prebuilt', '*', 'bin', 'make' + EXE))
-        if ninja: self.generator = ['-G', 'Ninja', '-DCMAKE_MAKE_PROGRAM=' + ninja.replace('\\', '/')]
-        elif make: self.generator = ['-G', 'MinGW Makefiles' if WINDOWS else 'Unix Makefiles', '-DCMAKE_MAKE_PROGRAM=' + make.replace('\\', '/')]
-        else: stop('Ninja is missing. The CMake in the Android SDK comes with it')
-
-        self.java = self.find_java() or stop('Java 17 or newer is missing. Set JAVA_HOME to the JDK')
-
-    def toolchain(self): return os.path.join(self.ndk, 'build', 'cmake', 'android.toolchain.cmake')
-
-    def find_java(self):
-        places = [os.environ.get('JAVA_HOME')]
-        if MAC:
-            places.append(subprocess.run(['/usr/libexec/java_home', '-v', '17+'], capture_output=True, text=True).stdout.strip())
-            places.append('/Applications/Android Studio.app/Contents/jbr/Contents/Home')
-        elif shutil.which('java'): places.append(os.path.dirname(os.path.dirname(os.path.realpath(shutil.which('java')))))
-        if WINDOWS: places.append(os.path.join(os.environ.get('ProgramFiles', ''), 'Android', 'Android Studio', 'jbr'))
-        for home in places:
-            if home and all(os.path.isfile(os.path.join(home, 'bin', n + EXE)) for n in ('java', 'keytool')): return home
-
-def build_mosh(tools, project):
-    sys.path.insert(0, MOSH)
-    import fetch
-    fetch.fetch()
-    folder = os.path.join(MOSH, 'build', 'android')
-    run('mosh', tools.cmake, '-S', MOSH, '-B', folder, *tools.generator, '-DCMAKE_BUILD_TYPE=Release',
-        '-DCMAKE_TOOLCHAIN_FILE=' + tools.toolchain().replace('\\', '/'), '-DPython3_EXECUTABLE=' + sys.executable.replace('\\', '/'),
-        '-DANDROID_ABI=arm64-v8a', '-DANDROID_PLATFORM=android-24', '-DANDROID_STL=c++_static')
-    run('mosh', tools.cmake, '--build', folder, '--parallel', os.environ.get('JOBS', '2'), '--target', 'theora_mosh')
-    library = os.path.join(project, MOSH_LIB)
-    os.makedirs(os.path.dirname(library), exist_ok=True)
-    shutil.copyfile(os.path.join(folder, 'libtheora_mosh.so'), library)
+def recover(tools, exe):
+    """Makes a Godot project out of the game, once."""
+    project, raw, note = (os.path.join(WORK, n) for n in ('project', 'raw', 'project.txt'))
+    h = hashlib.sha256()
+    with open(exe, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''): h.update(block)
+    checksum = h.hexdigest()
+    if os.path.isfile(note) and open(note).read() == checksum: print('Already done'); return project
+    if checksum != KNOWN: print('This is not the version of the game that the changes were made for. Trying anyway.')
+    for folder in (project, raw): shutil.rmtree(folder, ignore_errors=True)
+    if os.path.exists(note): os.remove(note)
+    log = os.path.join(LOGS, 'recover.log')
+    try:
+        run('recover', tools.gore, 'extract', exe, '-o', raw)
+        run('recover', tools.gore, 'recover', raw, '-o', project, '--gdre', tools.gdre)
+    finally:
+        # People post logs, and the game's key has no business in there.
+        if os.path.exists(log):
+            with open(log, 'rb') as f: text = f.read()
+            with open(log, 'wb') as f: f.write(re.sub(rb'(?i)(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])', b'<hidden>', text))
+    if not os.path.isfile(os.path.join(project, 'project.godot')): print(tail(log)); stop(f'the game could not be unpacked, see {log}')
+    shutil.rmtree(raw, ignore_errors=True)
+    with open(note, 'w') as f: f.write(checksum)
+    return project
 
 class Godot:
     """Runs Godot with settings of its own, so yours stay as they are."""
@@ -115,8 +104,14 @@ class Godot:
         with open(presets, encoding='utf-8') as f: text = f.read()
         text = re.sub(r'^custom_template/release=.*$', lambda _: f'custom_template/release="{self.tools.template}"'.replace('\\', '/'), text, flags=re.M)
         with open(presets, 'w', encoding='utf-8', newline='\n') as f: f.write(text)
+        if os.path.exists(apk): os.remove(apk)
         log = self('export', '--export-release', 'Android', apk)
         if not os.path.isfile(apk) or not os.path.getsize(apk): print(tail(log)); stop(f'nothing was exported, see {log}')
+
+def add_library(project):
+    library = os.path.join(project, MOSH_LIB)
+    os.makedirs(os.path.dirname(library), exist_ok=True)
+    shutil.copyfile(os.path.join(HERE, 'theora_mosh', 'prebuilt', os.path.basename(MOSH_LIB)), library)
 
 def sign(tools, unsigned, signed):
     java, keytool = (os.path.join(tools.java, 'bin', n + EXE) for n in ('java', 'keytool'))
@@ -130,28 +125,27 @@ def sign(tools, unsigned, signed):
     run('sign', tools.zipalign, '-c', '-P', '16', '4', signed)
     return key
 
-def main(source):
-    if not os.path.isfile(os.path.join(source, 'project.godot')): stop('give the folder of your recovered project, the one with project.godot in it')
-    if not os.path.isdir(os.path.join(source, '.godot', 'imported')):
-        stop(f'{source} has no .godot/imported folder. It has to be the folder as it was recovered, hidden files included')
-    if (HERE + os.sep).startswith(os.path.realpath(source) + os.sep): stop('keep this repo outside of the project folder')
-    tools = Tools()
+def main(exe, yes):
+    if WINDOWS and len(HERE) > 80: stop(f'some of the game\'s file names are so long that this folder has to be closer to the drive, like C:\\snaptic. It is in\n{HERE}')
+    exe = os.path.abspath(exe) if exe else find_game()
+    if not os.path.isfile(exe): stop(f'there is no file {exe}')
+    if shutil.disk_usage(HERE).free < 4 << 30: stop('this needs 4 GB of free disk space')
+    print('Game: ' + exe)
     game, script = os.path.join(WORK, 'game'), lambda n: os.path.join(HERE, 'tools', n)
     shutil.rmtree(LOGS, ignore_errors=True)
     for folder in (LOGS, OUT): os.makedirs(folder, exist_ok=True)
 
-    say('Copying the project')
-    if os.path.exists(game): shutil.rmtree(game)
-    # Left behind by an editor, with names too long for Windows.
-    shutil.copytree(source, game, ignore=lambda folder, _: ['shader_cache', 'editor'] if os.path.basename(folder) == '.godot' else [])
+    say('Getting the tools (about 350 MB the first time)')
+    tools = deps.Tools(yes)
+    say('Unpacking the game')
+    project = recover(tools, exe)
     say('Changing it')
-    import portpatch
+    if os.path.exists(game): shutil.rmtree(game)
+    shutil.copytree(project, game)
     portpatch.apply(os.path.join(HERE, 'changes'), game)
-    say('Drawing buttons and icons')
+    add_library(game)
     run('pictures', sys.executable, script('make_buttons.py'), game, os.path.join(game, 'mobile', 'buttons'))
     run('pictures', sys.executable, script('make_launcher.py'), game)
-    say('Building the datamosh library (slow the first time)')
-    build_mosh(tools, game)
 
     godot = Godot(tools, game)
     say('Importing (slow)')
@@ -165,17 +159,17 @@ def main(source):
     with open(log, encoding='utf-8', errors='replace') as f: lines = [l.strip() for l in f if l.startswith('PORT_CHECK')]
     print('\n'.join(lines))
     if not lines or not lines[-1].endswith(' 0 bad'): stop(f'some files do not load, see {log}')
-    say('Exporting')
-    unsigned = os.path.join(WORK, 'unsigned.apk')
-    if os.path.exists(unsigned): os.remove(unsigned)
+    say('Making the app')
+    unsigned, apk = os.path.join(WORK, 'unsigned.apk'), os.path.join(OUT, 'SNAPTIC.apk')
     godot.export(unsigned)
-    say('Signing')
-    apk = os.path.join(OUT, 'SNAPTIC.apk')
     key = sign(tools, unsigned, apk)
     os.remove(unsigned)
+    shutil.rmtree(game, ignore_errors=True)
     say(f'Done: {apk}')
-    print(f'Keep {key}. Android only installs an update over the old app if both were signed with the same key.')
+    print(f'Copy it to your phone and open it there.\nKeep {key}. Android only installs an update over the old app if both were signed with the same key.')
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2 or sys.argv[1].startswith('-'): sys.exit(__doc__)
-    main(os.path.abspath(sys.argv[1]))
+    options = [a for a in sys.argv[1:] if a.startswith('-')]; files = [a for a in sys.argv[1:] if not a.startswith('-')]
+    if len(files) > 1 or set(options) - {'--yes'}: sys.exit(__doc__)
+    try: main(files[0] if files else None, '--yes' in options)
+    except KeyboardInterrupt: stop('cancelled')
