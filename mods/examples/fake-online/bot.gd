@@ -495,7 +495,6 @@ func hit(push: Vector3, seconds: float = 1.5, important: bool = false) -> bool:
 		_flop_left = 0.0
 		state = Mode.FLOPPY
 		puppet.set_ball(false)
-		puppet.emote = Puppet.Emote.NONE
 		puppet.reset_pose()
 		ragdoll.start(puppet.skeleton, push, 5.0)
 		_shape.disabled = true

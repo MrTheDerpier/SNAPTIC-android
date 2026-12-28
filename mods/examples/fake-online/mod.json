@@ -2,9 +2,9 @@
 	"api": 1,
 	"id": "fake-online",
 	"name": "Fake Online",
-	"version": "1.1",
+	"version": "1.2",
 	"author": "Claude",
-	"description": "Makes the level feel like a busy online server. Nobody in it is real! Some explore and jump around, some follow you, some can't stop falling over, and some run away from you. There are also copycats, dancers, pushers, speedrunners, marbles, and one that is always AFK. They are as grey as you are, but with the Anon Colors mod everybody gets their own color.\n\nTap somebody to poke them. Hold a finger on them to pick them up, and throw them. Jump on their heads, run into them, or open the Players window to call, scare, add and kick them.",
+	"description": "Makes the level feel like a busy online server. Nobody in it is real! Some explore and jump around, some follow you, some can't stop falling over, and some run away from you. There are also copycats, pushers, speedrunners, marbles, and one that is always AFK. They are as grey as you are, but with the Anon Colors mod everybody gets their own color.\n\nTap somebody to poke them. Hold a finger on them to pick them up, and throw them. Jump on their heads, run into them, or open the Players window to call, scare, add and kick them.",
 	"options": [
 		{"key": "count", "type": "slider", "label": "Players online", "min": 1, "max": 24, "step": 1, "default": 8, "help": "Fewer is faster. You can add and remove some while playing too."},
 		{"key": "mix", "type": "choice", "label": "Who is online", "choices": ["A bit of everything", "Fan club", "Chickens", "Ragdolls", "Explorers", "Marbles"], "default": "A bit of everything"},

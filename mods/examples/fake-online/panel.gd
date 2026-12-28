@@ -13,7 +13,7 @@ const GAME_BUTTON: PackedScene = preload("res://levels/menu_screen_background/pr
 const BACKGROUND: Color = Color(0.22901133, 0.22791705, 0.36398047)
 const GAP: int = 4
 const TALL: float = 40.0
-const ORDERS: Array[Array] = [[&"call", "Come here"], [&"party", "Party"], [&"jump", "Jump"], [&"scare", "Boo!"], [&"drop", "Fall over"]]
+const ORDERS: Array[Array] = [[&"call", "Come here"], [&"jump", "Jump"], [&"scare", "Boo!"], [&"drop", "Fall over"]]
 
 ## What the add button adds.
 var kind: int = 0
@@ -53,7 +53,7 @@ func _ready() -> void:
 
 	var orders: HBoxContainer = _add_row(all)
 	for i: int in ORDERS.size():
-		if i == 3:
+		if i == 2:
 			orders = _add_row(all)
 		_add_button(orders, ORDERS[i][1], 60.0).pressed.connect(order_pressed.emit.bind(ORDERS[i][0]))
 

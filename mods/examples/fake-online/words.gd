@@ -1,9 +1,9 @@
 extends RefCounted
 ## Who is online, and what they say. Everybody in here is made up.
 
-enum Kind{EXPLORER, FAN, FLOPPY, CHICKEN, COPYCAT, DANCER, MARBLE, PUSHER, AFK, RUNNER}
+enum Kind{EXPLORER, FAN, FLOPPY, CHICKEN, COPYCAT, MARBLE, PUSHER, AFK, RUNNER}
 
-const KIND_NAMES: Array[String] = ["Explorer", "Fan", "Floppy", "Chicken", "Copycat", "Dancer", "Marble", "Pusher", "AFK", "Speedrunner"]
+const KIND_NAMES: Array[String] = ["Explorer", "Fan", "Floppy", "Chicken", "Copycat", "Marble", "Pusher", "AFK", "Speedrunner"]
 
 ## With spaces and signs that no real account name has.
 const NAMES: Array[String] = [
@@ -31,7 +31,6 @@ const CHAT: Array[Array] = [
 	["my legs", "why", "I'm ok", "help", "is this the floor", "ow", "my bones are optional", "hello from down here", "I meant to do that", "gravity 1 me 0"], 
 	["go away", "nope", "NOPE", "don't look at me", "is it gone", "I'm too young to be tagged", "stay over there please", "I can see you"], 
 	["wait for me", "where are we goi- I mean, hi", "stop copying me", "I did it first", "no you", "Ctrl+C", "same", "I was here first"], 
-	["this is my song", "party over here", "dance with me", "one more time", "you can't stop the beat", "feet go brrr", "best server ever"], 
 	["I am ball", "roll with it", "wheee", "no legs no problem", "round is a shape", "marble gang", "bonk"], 
 	["excuse me", "coming through", "move", "beep beep", "sorry (not sorry)", "this is my hallway", "honk"], 
 	["zzz", "...", "brb", "back in 5 min", "zzzzzz", "(eating)"], 
@@ -40,7 +39,7 @@ const CHAT: Array[Array] = [
 
 const POKED: Array[Array] = [
 	["hi!", "want to climb something", "yo"], ["YOU POKED ME!!", "best day ever", "hi hi hi"], ["please pick me up", "not the ribs"], 
-	["AAAAA", "how did you reach me"], ["hey I was about to poke you", "stop copying me"], ["join in!", "cha cha"], 
+	["AAAAA", "how did you reach me"], ["hey I was about to poke you", "stop copying me"], 
 	["boop", "I am ball"], ["hey, that's MY thing", "rude. I like it"], ["huh? what", "I'm awake", "5 more minutes"], ["not now!!", "there goes my run"], 
 ]
 const BUMPED: Array[String] = ["hey", "watch it", "oof", "excuse you", "personal space", "bonk", "sorry", "I was standing there"]
@@ -50,7 +49,6 @@ const GRABBED: Array[String] = ["put me down", "wheee", "hey hey hey", "I'm flyi
 const CAUGHT: Array[String] = ["ok ok you got me", "how are you so fast", "tag. I'm out", "noooo", "I let you win"]
 const CALLED: Array[String] = ["coming!!", "on my way", "omw", "wait up", "is there food", "ok"]
 const SCARED: Array[String] = ["AAAAAA", "RUN", "not cool", "I'm out", "NOPE NOPE NOPE", "mommy", "who said boo"]
-const PARTY: Array[String] = ["PARTY", "yesss", "dance time", "woooo", "turn it up"]
 const JUMPED: Array[String] = ["hop", "jump!", "higher", "woo"]
 const FELL: Array[String] = ["%s fell out of the world", "%s found the void", "%s forgot to jump", "%s took the fast way down"]
 const TURTLE: Array[String] = ["F", "rip", "lol", "that looked like it hurt", "press F", "it's fine I do that all the time"]

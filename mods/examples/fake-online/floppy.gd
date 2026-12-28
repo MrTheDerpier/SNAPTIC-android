@@ -15,6 +15,7 @@ var torso: PhysicalBone3D
 var bones: Array[PhysicalBone3D] = []
 ## Where they were in the game's files. Joints are made for whatever place the bones are in at that moment.
 var _places: Array[Transform3D] = []
+var _place: Transform3D = Transform3D.IDENTITY
 ## Whose it is right now.
 var user: Object
 
@@ -29,6 +30,11 @@ static func build(scene: PackedScene) -> RefCounted:
 	var found: Dictionary[String, Node] = {PLACE: made.simulator}
 	for i: int in state.get_node_count():
 		var path: String = str(state.get_node_path(i))
+		if path == PLACE:
+			# It is turned around, and the places of the bones only make sense together with that.
+			for p: int in state.get_node_property_count(i):
+				if state.get_node_property_name(i, p) == &"transform":
+					made._place = state.get_node_property_value(i, p)
 		if not path.begins_with(PLACE + "/"):
 			continue
 		var type: StringName = state.get_node_type(i)
@@ -54,6 +60,9 @@ static func build(scene: PackedScene) -> RefCounted:
 			made._places.append(bone.transform)
 			if bone.name == &"Torso":
 				made.torso = bone
+	# Then the head finds it as soon as it is there itself, and gets a joint that holds it upright.
+	if made.torso:
+		made.simulator.move_child(made.torso, 0)
 	if not made.torso:
 		made.simulator.free()
 		return null
@@ -63,8 +72,8 @@ static func build(scene: PackedScene) -> RefCounted:
 func start(skeleton: Skeleton3D, velocity: Vector3, spin: float) -> void:
 	for i: int in bones.size():
 		bones[i].transform = _places[i]
+	simulator.transform = _place
 	skeleton.add_child(simulator)
-	simulator.transform = Transform3D.IDENTITY
 	simulator.influence = 1.0
 	for bone: PhysicalBone3D in bones:
 		bone.set_disable_scale(true)

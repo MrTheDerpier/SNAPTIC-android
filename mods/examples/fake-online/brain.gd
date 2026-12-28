@@ -3,7 +3,6 @@ extends RefCounted
 ## times per second, and the body in bot.gd does the rest.
 
 const Bot = preload("bot.gd")
-const Puppet = preload("puppet.gd")
 const Words = preload("words.gd")
 const Kind = Words.Kind
 
@@ -37,7 +36,6 @@ var _rest: float = 0.0
 var _speech: float = 0.0
 var _nearest: float = INF
 var _behind: float = 0.0
-var _is_settled: bool = false
 
 
 func _init(for_bot: Bot, of_crowd: Node3D) -> void:
@@ -59,7 +57,6 @@ func start_over() -> void:
 	_breath = 4.0
 	_nearest = INF
 	_behind = 0.0
-	_is_settled = false
 
 
 func think(delta: float) -> void:
@@ -75,7 +72,6 @@ func think(delta: float) -> void:
 	bot.check_stuck(delta)
 	if not bot.is_up():
 		return
-	bot.puppet.beat = crowd.beat
 	if crowd.order != &"" and _obey(delta):
 		return
 	match bot.kind:
@@ -87,8 +83,6 @@ func think(delta: float) -> void:
 			_flop_about(delta)
 		Kind.CHICKEN:
 			_be_chicken(delta)
-		Kind.DANCER:
-			_dance(delta)
 		Kind.PUSHER:
 			_shove(delta)
 		Kind.AFK:
@@ -97,10 +91,6 @@ func think(delta: float) -> void:
 			_speedrun(delta)
 		_:
 			_explore(delta)
-
-
-func _pose(emote: Puppet.Emote) -> void:
-	bot.puppet.emote = emote
 
 
 func _stand() -> void:
@@ -126,30 +116,12 @@ func _obey(delta: float) -> bool:
 			if bot.kind == Kind.AFK and _slot > 2.0:
 				return false
 			mood = &"called"
-			_pose(Puppet.Emote.NONE)
 			if _get_to_player(delta, 2.4, 12.5):
 				bot.watching = crowd.me
-				_pose(Puppet.Emote.WAVE)
 			return true
 		&"scare":
 			mood = &"scared"
 			_run_away(12.0)
-			return true
-		&"party":
-			mood = &"party"
-			if not _is_settled and not _get_to_player(delta, 4.0 + sin(_slot * 5.0) * 1.5, 12.0):
-				_pose(Puppet.Emote.NONE)
-				return true
-			_is_settled = bot.distance < 9.0
-			_stand()
-			bot.watching = crowd.me
-			_pose(Puppet.Emote.DANCE)
-			if _next < 0.0:
-				_next = randf_range(1.0, 4.0)
-				if randf() < 0.4:
-					bot.hop(8.0)
-				else:
-					bot.puppet.dance = randi() % Puppet.DANCES
 			return true
 	return false
 
@@ -164,7 +136,6 @@ func _explore(delta: float) -> void:
 		_stand()
 		return
 	if not goal.is_finite():
-		_pose(Puppet.Emote.NONE)
 		goal = crowd.find_goal(bot, 5.0, 16.0)
 		_age = 0.0
 		bot.pace = randf_range(8.0, 11.0)
@@ -184,36 +155,21 @@ func _explore(delta: float) -> void:
 		bot.hop(randf_range(7.0, 13.0))
 
 
+## A little break in between, like somebody who doesn't know where to go.
 func _be_silly() -> void:
 	bot.watching = NOWHERE
 	mood = &"silly"
-	busy = randf_range(0.6, 2.2)
-	var near: bool = bot.distance < 16.0
-	match randi() % 9:
-		0:
-			_pose(Puppet.Emote.WAVE)
-			bot.watching = crowd.me if near else NOWHERE
-		1:
-			_pose(Puppet.Emote.CHEER)
-			_speak(Words.CHAT[bot.kind], 0.5)
-		2:
+	busy = randf_range(0.3, 1.8)
+	_speak(Words.CHAT[bot.kind], 0.1)
+	match randi() % 6:
+		0, 1:
 			bot.hop(randf_range(8.0, 14.0))
-		3:
+		2:
 			# Looks down over the edge, and forgets to stop.
 			bot.hit(bot.want * 4.0 + Vector3(randf_range(-4.0, 4.0), 5.0, randf_range(-4.0, 4.0)), 1.0)
-		4:
-			_pose(Puppet.Emote.TPOSE)
-			busy = 1.6
-		5:
-			bot.puppet.dance = randi() % Puppet.DANCES
-			_pose(Puppet.Emote.DANCE)
-			busy = 2.5
-		6:
+		3:
 			bot.facing += PI
 			busy = 0.3
-		7:
-			_pose(Puppet.Emote.SIT)
-			busy = randf_range(2.0, 4.0)
 		_:
 			busy = 0.05
 
@@ -294,7 +250,6 @@ func _follow_trail(delta: float, speed: float) -> void:
 func _follow(delta: float) -> void:
 	mood = &"following"
 	if not _get_to_player(delta, 2.2 + 0.8 * sin(_slot * 3.0), 11.5):
-		_pose(Puppet.Emote.ZOMBIE if _slot > 4.5 and bot.distance > 5.0 else Puppet.Emote.NONE)
 		busy = 0.4
 		return
 	bot.watching = crowd.me
@@ -302,22 +257,13 @@ func _follow(delta: float) -> void:
 	if busy > 0.0:
 		return
 	busy = randf_range(1.2, 3.5)
-	match randi() % 7:
+	match randi() % 6:
 		0:
-			_pose(Puppet.Emote.WAVE)
-		1:
-			_pose(Puppet.Emote.CHEER)
 			_speak(Words.CHAT[bot.kind], 0.6)
-		2:
+		1:
 			bot.hop(randf_range(6.0, 10.0))
-		3:
+		2:
 			_slot += randf_range(1.0, 2.0)
-			_pose(Puppet.Emote.NONE)
-		4:
-			bot.puppet.dance = randi() % Puppet.DANCES
-			_pose(Puppet.Emote.DANCE)
-		_:
-			_pose(Puppet.Emote.NONE)
 
 #endregion
 
@@ -375,20 +321,17 @@ func _be_chicken(delta: float) -> void:
 	if far > SAFE + 8.0:
 		# Lonely now.
 		mood = &"sneaking"
-		_pose(Puppet.Emote.NONE)
 		_get_to_player(delta, SAFE - 3.0, 9.0)
 		return
 	mood = &"safe"
 	_stand()
 	if busy <= 0.0:
 		busy = randf_range(1.0, 2.5)
-		_pose([Puppet.Emote.NONE, Puppet.Emote.NONE, Puppet.Emote.WAVE, Puppet.Emote.DANCE, Puppet.Emote.CHEER].pick_random())
 		if randf() < 0.3:
 			bot.hop(7.0)
 
 
 func _run_away(speed: float) -> void:
-	_pose(Puppet.Emote.PANIC)
 	bot.watching = NOWHERE
 	bot.pace = speed
 	if bot.state != Bot.Mode.WALK:
@@ -420,35 +363,6 @@ func _run_away(speed: float) -> void:
 #endregion
 
 
-#region Dancing
-
-func _dance(_delta: float) -> void:
-	mood = &"dancing"
-	if not goal.is_finite():
-		goal = crowd.find_goal(bot, 4.0, 14.0)
-		_age = 0.0
-	if goal.is_finite() and _age == 0.0:
-		_pose(Puppet.Emote.NONE)
-		if not bot.go_to(goal, 9.0) and bot.stuck < 1.5:
-			return
-		_age = 1.0
-		busy = randf_range(12.0, 25.0)
-	_stand()
-	busy -= _delta
-	bot.watching = crowd.me
-	_pose(Puppet.Emote.DANCE)
-	if _next < 0.0:
-		_next = randf_range(2.0, 5.0)
-		if randf() < 0.3:
-			bot.hop(7.0)
-		else:
-			bot.puppet.dance += 1
-	if busy < 0.0:
-		goal = NOWHERE
-
-#endregion
-
-
 #region Pushing
 
 func _shove(delta: float) -> void:
@@ -456,10 +370,8 @@ func _shove(delta: float) -> void:
 		_rest -= delta
 		if _rest > 2.0:
 			_run_away(10.0)
-			_pose(Puppet.Emote.NONE)
 		else:
 			_stand()
-			_pose(Puppet.Emote.CHEER)
 			bot.watching = crowd.me
 		mood = &"laughing"
 		return
@@ -481,7 +393,6 @@ func _shove(delta: float) -> void:
 		return
 	var place: Vector3 = crowd.me if wants_me else _victim.global_position
 	var offset: Vector3 = place - bot.global_position
-	_pose(Puppet.Emote.SHOVE if offset.length() < 6.0 else Puppet.Emote.NONE)
 	if _flat(offset).length() < 1.35 and absf(offset.y) < 1.2:
 		var way: Vector3 = _flat(offset).normalized()
 		if wants_me:
@@ -517,7 +428,6 @@ func _be_away(delta: float) -> void:
 		return
 	busy = randf_range(5.0, 12.0)
 	bot.watching = NOWHERE
-	_pose([Puppet.Emote.SIT, Puppet.Emote.SIT, Puppet.Emote.NONE, Puppet.Emote.TPOSE].pick_random())
 	_speak(Words.CHAT[bot.kind], 0.5)
 
 #endregion
@@ -526,7 +436,6 @@ func _be_away(delta: float) -> void:
 #region Being fast
 
 func _speedrun(delta: float) -> void:
-	_pose(Puppet.Emote.NONE)
 	if busy > 0.0:
 		busy -= delta
 		_stand()
@@ -555,7 +464,6 @@ func _speedrun(delta: float) -> void:
 			_stops = 0
 			clock = -1.0
 			busy = 3.0
-			_pose(Puppet.Emote.CHEER)
 			bot.watching = crowd.me
 	elif _next < 0.0 and bot.want.length() > 0.5:
 		_next = randf_range(0.5, 1.4)
@@ -592,7 +500,7 @@ func _be_ball(delta: float) -> void:
 			bot.want = -fast.normalized()
 			bot.velocity -= fast * minf(delta * 6.0, 0.8)
 			goal = NOWHERE
-		if _next < 0.0 or (crowd.order == &"party" and _next < 1.5):
+		if _next < 0.0:
 			_next = randf_range(1.0, 4.0)
 			bot.velocity.y += randf_range(5.0, 13.0)
 			bot.count(&"jump")

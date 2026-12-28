@@ -26,8 +26,8 @@ const FREE_STATES: Array[StringName] = [&"Grounded", &"Landing", &"Jumpsquat"]
 const AIR_STATES: Array[StringName] = [&"Aerial", &"Bhopping", &"LongJumping"]
 const BUSY_STATES: Array[StringName] = [&"Locked", &"Dialogue", &"Respawning", &"Cooked", &"Noclip", &"MarbleTubing"]
 const FRIENDLY: Dictionary[String, Array] = {
-	"A bit of everything": [Kind.EXPLORER, Kind.FAN, Kind.CHICKEN, Kind.FLOPPY, Kind.COPYCAT, Kind.DANCER, Kind.PUSHER, Kind.RUNNER, Kind.MARBLE, Kind.AFK, Kind.EXPLORER, Kind.FAN], 
-	"Fan club": [Kind.FAN, Kind.FAN, Kind.COPYCAT, Kind.FAN, Kind.DANCER], 
+	"A bit of everything": [Kind.EXPLORER, Kind.FAN, Kind.CHICKEN, Kind.FLOPPY, Kind.COPYCAT, Kind.PUSHER, Kind.RUNNER, Kind.MARBLE, Kind.AFK, Kind.EXPLORER, Kind.FAN, Kind.CHICKEN], 
+	"Fan club": [Kind.FAN, Kind.FAN, Kind.COPYCAT, Kind.FAN], 
 	"Ragdolls": [Kind.FLOPPY, Kind.FLOPPY, Kind.PUSHER, Kind.FLOPPY], 
 	"Chickens": [Kind.CHICKEN, Kind.CHICKEN, Kind.CHICKEN, Kind.EXPLORER], 
 	"Explorers": [Kind.EXPLORER, Kind.EXPLORER, Kind.RUNNER], 
@@ -59,7 +59,6 @@ var tape_end: int = 0
 ## What everybody was told to do.
 var order: StringName = &""
 var order_left: float = 0.0
-var beat: float = 0.0
 var bean: CapsuleShape3D
 var marble: SphereShape3D
 ## Microseconds spent on moving, thinking and animating, for measuring.
@@ -221,7 +220,6 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var began: int = Time.get_ticks_usec()
-	beat += delta * 2.1
 	var many: MultiMesh = _shadows.multimesh
 	var shown: int = 0
 	for bot: Bot in bots:
@@ -620,14 +618,12 @@ func run_time(bot: Bot) -> float:
 
 func give_order(what: StringName) -> void:
 	order = what
-	order_left = {&"call": 9.0, &"scare": 5.0, &"party": 12.0}.get(what, 1.0)
+	order_left = {&"call": 9.0, &"scare": 5.0}.get(what, 1.0)
 	match what:
 		&"call":
 			_answer(Words.CALLED, 3)
 		&"scare":
 			_answer(Words.SCARED, 4)
-		&"party":
-			_answer(Words.PARTY, 3)
 	for bot: Bot in bots:
 		bot.think_in = randf() * 0.2
 
@@ -635,7 +631,6 @@ func give_order(what: StringName) -> void:
 func _end_order() -> void:
 	order = &""
 	for bot: Bot in bots:
-		bot.puppet.emote = Bot.Puppet.Emote.NONE
 		bot.brain.start_over()
 
 
