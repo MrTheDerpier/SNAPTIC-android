@@ -44,4 +44,14 @@
 + 				if bone is PhysicalBone3D:
 + 					points.append(bone.global_position)
 + 	return points
-= 45-93
+= 45-79
+~ [[80, 0, 112], " and not _is_player_dragged():"]
+= 81-81
++ 
++ 
++ ## A finger moves and presses in the same frame, and the ragdoll claims both. The press then looks like
++ ## nobody claimed it, although it just grabbed Anon.
++ func _is_player_dragged() -> bool:
++ 	var player: Player = Global.get_player()
++ 	return is_instance_valid(player) and player.is_node_ready() and player.movement_state_machine.current_state is PlayerBeingDraggedState
+= 82-93

@@ -434,7 +434,7 @@
   "game/cursor/pointer_picker.gd": {
    "from": "game/cursor/pointer_picker.gd",
    "before": "ebfcdfb6a35dca3209c54d6305795bdc9782d791a4bcb2313544fcdc0ff8fefb",
-   "after": "ba86536e4666231097e6362b176289fc02c7f0d1d781080b5a1827c42f31b5a8"
+   "after": "b903db0d225577d1cc86a11d202c26234a4efa7dcfecae56a217a8de45cd3217"
   },
   "game/cutscene_player/cutscene_player.gd": {
    "from": "game/cutscene_player/cutscene_player.gd",
@@ -634,7 +634,7 @@
   "project.godot": {
    "from": "project.godot",
    "before": "61ec3f397ec854406cdfbda40172041b870545f23ada0d1d7ae3cc0384e11f7c",
-   "after": "4207cdcfd71340bd42f8172a061a4bd371812acbbc2433a34151930b9240fa3b"
+   "after": "09d821d215dc5fa1c0ec85ceba3cfcff5d845247237f595ebb62f64686dedb56"
   },
   "shaders/drop_shadow/drop_shadow_decal.gdshader": {
    "from": "shaders/drop_shadow/drop_shadow_decal.gdshader",

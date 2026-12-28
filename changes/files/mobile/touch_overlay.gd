@@ -15,6 +15,8 @@ const DOWN_HELD: Texture2D = preload("res://mobile/buttons/down_pressed.png")
 const KNOB: Texture2D = preload("res://mobile/buttons/knob.png")
 const KNOB_HELD: Texture2D = preload("res://mobile/buttons/knob_pressed.png")
 const HIT_SLOP: float = 1.18
+## Where the buttons of mods can go on the right, clear of the game's own, also when "interact" shows up.
+const MOD_SPOTS_RIGHT: Array[Vector2] = [Vector2(-600, -430), Vector2(-775, -335), Vector2(-645, -610)]
 const FADE_SPEED: float = 8.0
 
 
@@ -85,19 +87,24 @@ func _ready() -> void :
 	_layout()
 
 
-## A row of small buttons in the top left corner.
-func set_mod_buttons(icons: Dictionary[StringName, Texture2D]) -> void :
+## A row of small buttons in the top left corner. Those in [param right] go next to the marble button, as long
+## as there is room.
+func set_mod_buttons(icons: Dictionary[StringName, Texture2D], right: Array[StringName] = []) -> void :
 	_pads = _pads.filter(func(pad: Pad) -> bool: return not pad.is_mod)
+	var in_row: int = 0
+	var on_right: int = 0
 	for action: StringName in icons:
-		var pad: = Pad.new(action, "knob", Vector2.ZERO, Vector2(100 + 140 * _mod_count(), 150), 56.0)
+		var pad: Pad
+		if action in right and on_right < MOD_SPOTS_RIGHT.size():
+			pad = Pad.new(action, "knob", Vector2.ONE, MOD_SPOTS_RIGHT[on_right], 72.0)
+			on_right += 1
+		else:
+			pad = Pad.new(action, "knob", Vector2.ZERO, Vector2(100 + 140 * in_row, 150), 56.0)
+			in_row += 1
 		pad.is_mod = true
 		pad.icon = icons[action]
 		_pads.append(pad)
 	_layout()
-
-
-func _mod_count() -> int:
-	return _pads.reduce(func(sum: int, pad: Pad) -> int: return sum + int(pad.is_mod), 0)
 
 
 func button_at(at: Vector2) -> StringName:

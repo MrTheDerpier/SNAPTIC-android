@@ -1,7 +1,7 @@
 # project.godot
 = 1-12
 + config/name="SNAPTIC"
-+ config/version="1.15"
++ config/version="1.16"
 = 15-15
 ~ [[16, 0, 39], ", \"Forward Plus\")"]
 + config/quit_on_go_back=false

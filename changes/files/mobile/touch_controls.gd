@@ -63,6 +63,7 @@ var _fingers: Dictionary[int, Finger] = {}
 var _held: Dictionary[StringName, int] = {}
 var _overlay: TouchOverlay
 var _mod_icons: Dictionary[StringName, Texture2D] = {}
+var _mod_right: Array[StringName] = []
 var _last_tap_msec: int = -DOUBLE_TAP_MSEC
 var _last_tap_at: Vector2 = Vector2.INF
 var _pinch_distance: float = -1.0
@@ -114,14 +115,23 @@ func is_gameplay_on() -> bool:
 func add_mod_button(action: StringName, icon: Texture2D) -> void :
 	_mod_icons[action] = icon
 	if _overlay:
-		_overlay.set_mod_buttons(_mod_icons)
+		_overlay.set_mod_buttons(_mod_icons, _mod_right)
+
+
+func put_mod_button_right(action: StringName, on_right: bool) -> void :
+	_mod_right.erase(action)
+	if on_right:
+		_mod_right.append(action)
+	if _overlay:
+		_overlay.set_mod_buttons(_mod_icons, _mod_right)
 
 
 func remove_mod_button(action: StringName) -> void :
 	_mod_icons.erase(action)
+	_mod_right.erase(action)
 	_held.erase(action)
 	if _overlay:
-		_overlay.set_mod_buttons(_mod_icons)
+		_overlay.set_mod_buttons(_mod_icons, _mod_right)
 
 
 func release_everything() -> void :

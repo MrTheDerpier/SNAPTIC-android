@@ -105,6 +105,7 @@ func _player_ready(player: Player) -> void:
 | `change(object, ^"property", value)` | Sets it, and puts the old value back when the mod is switched off |
 | `replace_resource("res://...", with)` | From now on, the game loads `with` instead. Call it in `_mod_enabled()`. Use the same type of resource. Scripts that `preload` the file and are already running keep the old one |
 | `add_button("name", icon, callable, KEY_1)` | A touch button in the top left while playing, about six fit. Returns its input action, for `Input.is_action_pressed()`. The icon should be white on transparent. The key is optional |
+| `put_button_right(action)` | Moves that button next to the marble button, for things needed in the middle of the action. Three fit there, for all mods together. New in 1.16, so use `if has_method(&"put_button_right"): call(&"put_button_right", action)` to also run on 1.15 |
 | `light_button(action, on)`, `show_button(action, on)` | Make it look pressed, or hide it |
 | `texture("a.png")`, `sound("a.ogg")`, `model("a.glb")`, `resource("a.tscn")` | Load files of the mod. `model()` gives a `Node3D` |
 | `file("a.txt")` | The path of any file in the mod, for `FileAccess` |
@@ -151,6 +152,9 @@ fine. Levels have thousands of nodes, so don't do it every frame.
   tap on and tap off instead of holding.
 - `_input()` of a mod gets fingers before the game does. `get_viewport().set_input_as_handled()` keeps them from it.
 - `WindowsScreen` survives a reload of the level.
+- `mirraxis` has no walls that Anon can cling to, only `test_room` does. It is also nearly white, so glowing
+  (additive) effects are invisible there.
+- `Player.ragdoll()` also works during dialogue, whose state is called `Locked`. Check for that yourself.
 - With `player.health.killable` off, *Respawn* in the pause menu hides Anon and never brings them back, since it
   waits for a death. `handy-buttons` shows how to deal with that.
 - In `gym`, the picture doesn't come from `Global.get_camera_holder().camera`. Ask the viewport for its camera.
@@ -169,6 +173,8 @@ The code uses static types everywhere, tabs, and Godot 4.7. Nodes you add to `le
 - [lan-cable](examples/lan-cable): taps on the world, forces on the player in all three modes, a cable
 - [solid-doodle](examples/solid-doodle): taking over fingers, a toolbar, building meshes and collision
 - [cursor-boss](examples/cursor-boss): an enemy, a place of its own, a health bar, music
+- [fake-online](examples/fake-online): many characters with the looks and moves of Anon, kept cheap
+- [ragdoll-control](examples/ragdoll-control): physics of the ragdoll, presets that move other options
 
 Some of these use members that start with `_`, because there is no public way. That works, but can break with
 an update of the port.

@@ -62,11 +62,13 @@ Get these as zips from the [releases](https://github.com/MrTheDerpier/SNAPTIC-an
 | **LAN Cable** | A grappling hook made of an ethernet cable |
 | **Solid Doodle** | Draw platforms, trampolines and rocket roads with your finger |
 | **Cursor Boss** | Fight a giant mouse cursor in its own arena |
+| **Fake Online** | Fake players that run around, follow you, flee, ragdoll and chat |
+| **Ragdoll Control** | Go limp whenever you like, with 23 settings |
 | **Handy Buttons** | Slow motion, last checkpoint, datamosh, can't die |
 | **Moon Gravity** | Jump higher and fall slower |
 | **Drag Anywhere** | Throw Anon around from the start |
 
-They need version 1.15 of the port. Their code is in [mods/examples](mods/examples). `python3 mods/mod.py pack` and
+They need version 1.15 of the port, and Ragdoll Control can have its button on the right from 1.16. Their code is in [mods/examples](mods/examples). `python3 mods/mod.py pack` and
 the folder makes a zip of it.
 
 To make your own, point a coding agent at [mods/AGENTS.md](mods/AGENTS.md) and say what you want, or read it

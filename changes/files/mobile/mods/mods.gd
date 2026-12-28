@@ -378,6 +378,11 @@ func remove_button(action: StringName) -> void :
 		InputMap.erase_action(action)
 
 
+func put_button_right(action: StringName, on_right: bool) -> void :
+	if _buttons.has(action):
+		TouchControls.put_mod_button_right(action, on_right)
+
+
 func set_button(action: StringName, what: StringName, value: bool) -> void :
 	if _buttons.has(action):
 		_buttons[action][what] = value

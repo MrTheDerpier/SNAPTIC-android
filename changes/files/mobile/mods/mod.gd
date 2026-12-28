@@ -133,6 +133,12 @@ func add_button(button: String, icon: Texture2D, pressed: Callable = Callable(),
 	return action
 
 
+## Puts a button next to the marble button instead of in the top left, for things that are needed in the middle of
+## the action. Three fit there, for all mods together. Any more stay in the top left. Since version 1.16.
+func put_button_right(action: StringName, on_right: bool = true) -> void :
+	Mods.put_button_right(action, on_right)
+
+
 ## Makes a button look pressed, to show that something is on.
 func light_button(action: StringName, lit: bool) -> void :
 	Mods.set_button(action, &"lit", lit)
