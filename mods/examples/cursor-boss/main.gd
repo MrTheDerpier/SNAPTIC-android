@@ -114,6 +114,11 @@ func _process(delta: float) -> void:
 
 #region The fight
 
+## For other mods: the cursor while there is a fight, or null. It has hurt(), can_be_hurt() and get_body_line().
+func get_boss() -> Node3D:
+	return _boss if is_instance_valid(_boss) and _boss.is_fighting() else null
+
+
 func _on_button() -> void:
 	if _hud.is_covering():
 		return
@@ -184,7 +189,7 @@ func _summon() -> void:
 
 func _on_changed() -> void:
 	if is_instance_valid(_boss):
-		_hud.set_values(_boss.health, _boss.lives)
+		_hud.set_values(_boss.health, _boss.lives, _boss.damage)
 
 
 func _on_bopped(at: Vector3) -> void:

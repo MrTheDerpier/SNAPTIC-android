@@ -34,10 +34,13 @@ const CARRY_SECONDS: float = 1.7
 const FILE_RADIUS: float = 1.5
 const SAFE_SECONDS: float = 1.6
 const WARP_DISTANCE: float = 70.0
+const FLASH_SECONDS: float = 0.16
 
 var act: Act = Act.ENTER
 var health: int = 5
 var max_health: int = 5
+## How much of the last block of health is gone, from 0 to 1.
+var damage: float = 0.0
 ## Less than zero is endless.
 var lives: int = 5
 var hits: int = 0
@@ -73,6 +76,9 @@ var _is_cut: bool = false
 var _launch: Vector3
 var _launch_ticks: int = 0
 var _spin: float = 0.0
+var _flash_left: float = 0.0
+## How far it is pushed out of its place by a hit. Only for the looks.
+var _flinch: Vector3
 var _exclude: Array[RID] = []
 
 var _body: Node3D
@@ -80,6 +86,7 @@ var _arrow: MeshInstance3D
 var _open_hand: MeshInstance3D
 var _closed_hand: MeshInstance3D
 var _paint: StandardMaterial3D
+var _flash_paint: StandardMaterial3D
 var _hourglass: MeshInstance3D
 var _bop: Label3D
 var _target: MeshInstance3D
@@ -123,6 +130,10 @@ func setup(player: Player, wave_shader: Shader, marker_shader: Shader, box_shade
 	_hourglass.top_level = true
 	_hourglass.hide()
 	_wear(_arrow)
+	_flash_paint = StandardMaterial3D.new()
+	_flash_paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_flash_paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_flash_paint.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_bop = Label3D.new()
 	_bop.text = "BOP IT!"
@@ -259,6 +270,7 @@ func _physics_process(delta: float) -> void:
 			_laugh(player, delta)
 		Act.LEAVING:
 			_leave(delta)
+	_show_hit(delta)
 
 
 func _input(event: InputEvent) -> void:
@@ -599,27 +611,48 @@ func _stop_being_busy() -> void:
 
 
 func _get_bopped(player: Player, middle: Vector3) -> void:
-	_stop_being_busy()
-	health -= 1
-	_until_busy = 2 if _phase() == 0 else 3
-	_safe = SAFE_SECONDS
 	var away: Vector3 = _flat(middle - _at)
 	away = away.normalized() if away.length() > 0.1 else _camera_basis().z.slide(Vector3.UP).normalized()
 	_set_launch(player, away * 8.0 + Vector3.UP * 14.0)
-	_burst(_at + _normal * 2.0, 48)
+	_lose_health(player, middle)
+
+
+## A whole block, which stops whatever it was doing.
+func _lose_health(player: Player, from: Vector3) -> void:
+	health -= 1
+	if act == Act.BUSY:
+		_until_busy = 2 if _phase() == 0 else 3
+	elif _sticks:
+		# It was about to get stuck, so that comes next.
+		_until_busy = 0
+	_stop_being_busy()
+	_safe = SAFE_SECONDS
+	if act == Act.CARRY:
+		player.ragdoll(0.05, false)
+		_set_launch(player, Vector3.UP * 7.0)
+	_target.hide()
+	_lane.hide()
+	_box.hide()
+	_sticks = false
+	_clicks = 0
+	_wear(_arrow)
+	_burst(_middle_of_body(), 48)
 	_paint.albedo_color = Color(1.0, 0.35, 0.4)
-	_spin = 0.0
 	changed.emit()
-	bopped.emit(middle)
-	play.call(&"bop", _at, 0.9 + 0.12 * float(max_health - health))
+	bopped.emit(from)
+	play.call(&"bop", global_position, 0.9 + 0.12 * float(max_health - health))
 	if health <= 0:
+		damage = 0.0
+		_spin = 0.0
 		_clear_attacks()
 		_say("", 0.1)
 		beaten.emit()
 		_start(Act.DYING)
 	else:
 		_say(["Ouch!", "Bonk!", "Right in the hotspot!", "404!"].pick_random(), 1.1)
-		_start(Act.HURT)
+		if act != Act.HURT:
+			_spin = 0.0
+			_start(Act.HURT)
 
 
 func _be_hurt(player: Player, delta: float) -> void:
@@ -665,6 +698,69 @@ func _leave(delta: float) -> void:
 		set_physics_process(false)
 		left.emit()
 		queue_free()
+
+#endregion
+
+
+#region Being hit by other mods
+
+## Whether [method hurt] does anything right now.
+func can_be_hurt() -> bool:
+	return is_fighting() and act != Act.ENTER
+
+
+## The middle of the body, from one end to the other. It is about 1.3 thick on every side of this line.
+func get_body_line() -> PackedVector3Array:
+	var up: Vector3 = global_basis.y.normalized()
+	if _arrow.visible:
+		return [global_position + up * 0.4, global_position + up * (LENGTH - 0.4)]
+	return [global_position - up * 0.9, global_position + up * 0.9]
+
+
+## Takes [param amount] blocks of health, which can be a part of one. [param from] is where the hit comes from.
+## Small hits only make it flinch, and losing a whole block stops its attack. While it is stuck, every hit
+## takes a whole block, just like running into it. Returns whether it was hurt.
+func hurt(amount: float, from: Vector3) -> bool:
+	var player: Player = Global.get_player()
+	if amount <= 0.0 or not can_be_hurt() or not is_instance_valid(player) or not player.is_node_ready():
+		return false
+	var line: PackedVector3Array = get_body_line()
+	var at: Vector3 = Geometry3D.get_closest_point_to_segment(from, line[0], line[1])
+	_flash_left = FLASH_SECONDS
+	_flinch = from.direction_to(at) * clampf(0.3 + amount * 2.0, 0.3, 1.0)
+	if act == Act.BUSY:
+		_lose_health(player, from)
+		return true
+	damage += amount
+	if damage < 0.999:
+		_burst(at, 10)
+		play.call(&"tick", at, 0.8 + 0.6 * damage)
+		changed.emit()
+		return true
+	while damage >= 0.999 and health > 0:
+		damage = maxf(damage - 1.0, 0.0)
+		_lose_health(player, from)
+	return true
+
+
+func _middle_of_body() -> Vector3:
+	var line: PackedVector3Array = get_body_line()
+	return (line[0] + line[1]) * 0.5
+
+
+func _show_hit(delta: float) -> void:
+	if _flash_left <= 0.0 and _flinch.is_zero_approx():
+		return
+	_flash_left = maxf(_flash_left - delta, 0.0)
+	_flash_paint.albedo_color = Color(1.0, 0.3, 0.12, 0.8 * _flash_left / FLASH_SECONDS)
+	for look: MeshInstance3D in [_arrow, _open_hand, _closed_hand]:
+		look.material_overlay = _flash_paint if _flash_left > 0.0 else null
+	_flinch = _flinch.lerp(Vector3.ZERO, 1.0 - exp(-13.0 * delta))
+	if _flinch.length() < 0.01:
+		_flinch = Vector3.ZERO
+	# These two shake it in their own way.
+	if act != Act.BUSY and act != Act.DYING:
+		_body.position = global_basis.inverse() * _flinch
 
 #endregion
 

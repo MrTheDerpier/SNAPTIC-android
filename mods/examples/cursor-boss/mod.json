@@ -2,7 +2,7 @@
 	"api": 1,
 	"id": "cursor-boss",
 	"name": "Cursor Boss",
-	"version": "1.1",
+	"version": "1.2",
 	"author": "Claude",
 	"description": "A boss fight against a giant mouse cursor. Tap the arrow button to go to its arena: it clicks, drags selection boxes, grabs you and pastes files on your head. Dodge until it gets stuck and shows the hourglass, then run into it. Afterwards you are back where you were, and if you win, it becomes your pet.",
 	"options": [

@@ -8,6 +8,8 @@ const BLUE: = Color(0.07, 0.07, 0.95)
 
 var _health: int = 0
 var _max_health: int = 1
+## The part of the last block that is gone.
+var _damage: float = 0.0
 var _lives: int = 0
 var _max_lives: int = 0
 var _text: String = ""
@@ -17,6 +19,7 @@ var _shown: float = 0.0
 var _is_open: bool = false
 var _shake: float = 0.0
 var _flash: float = 0.0
+var _sting: float = 0.0
 ## From 0 to 1 a window grows over the screen, and from 1 to 2 it fades away.
 var _cover: float = -1.0
 var _on_covered: Callable
@@ -72,12 +75,15 @@ func reset() -> void:
 	hide()
 
 
-func set_values(health: int, lives: int) -> void:
+func set_values(health: int, lives: int, damage: float = 0.0) -> void:
 	if lives < _lives:
 		_shake = 1.0
 	if health < _health:
 		_flash = 1.0
+	elif damage > _damage:
+		_sting = 1.0
 	_health = health
+	_damage = damage
 	_lives = lives
 	queue_redraw()
 
@@ -90,10 +96,11 @@ func say(text: String, seconds: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var before: Array = [_shown, _shake, _flash]
+	var before: Array = [_shown, _shake, _flash, _sting]
 	_shown = move_toward(_shown, 1.0 if _is_open else 0.0, delta * 4.0)
 	_shake = move_toward(_shake, 0.0, delta * 2.2)
 	_flash = move_toward(_flash, 0.0, delta * 2.5)
+	_sting = move_toward(_sting, 0.0, delta * 6.0)
 	var is_talking: bool = _text_left > 0.0
 	_text_left = maxf(_text_left - delta, 0.0)
 	_text_age += delta
@@ -112,7 +119,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	visible = _shown > 0.0 or is_talking or _cover >= 0.0
 	# Only draws while something moves.
-	if before != [_shown, _shake, _flash] or (is_talking and (_text_age < 0.4 or _text_left < 0.35)):
+	if before != [_shown, _shake, _flash, _sting] or (is_talking and (_text_age < 0.4 or _text_left < 0.35)):
 		queue_redraw()
 
 
@@ -164,6 +171,9 @@ func _draw_window() -> void:
 		elif _health <= _max_health * 0.67:
 			color = Color(1.0, 0.75, 0.2)
 		if i < _health:
+			if i == _health - 1 and _damage > 0.0:
+				draw_rect(block, color.darkened(0.7).lerp(Color.WHITE, _sting * 0.6))
+				block.size.x *= 1.0 - _damage
 			draw_rect(block, color)
 			draw_rect(Rect2(block.position, Vector2(block.size.x, 6.0)), Color(1.0, 1.0, 1.0, 0.35))
 		elif i == _health and _flash > 0.0:
